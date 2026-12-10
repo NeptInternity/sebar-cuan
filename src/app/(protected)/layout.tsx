@@ -12,7 +12,9 @@ export default async function ProtectedLayout({
   const { user } = await requireSession();
   const profile = await getOrCreateProfile(user);
   return (
-    <SebarShell user={{ name: user.name, email: user.email, username: profile.username }}>
+    <SebarShell
+      user={{ name: user.name, email: user.email, username: profile.username }}
+    >
       {children}
     </SebarShell>
   );

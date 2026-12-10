@@ -1,4 +1,11 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { affiliateLinks } from "./affiliate-links";
 import { contentPosts } from "./content-posts";
 import { user } from "./user";
@@ -23,7 +30,9 @@ export const clickEvents = pgTable(
     isBot: boolean("is_bot").default(false).notNull(),
     ipHash: text("ip_hash"),
     userAgent: text("user_agent"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     index("click_events_user_idx").on(table.userId),

@@ -13,6 +13,9 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return withApiSession(request, async (session) => {
     const input = createRuleSchema.parse(await readJson(request));
-    return Response.json({ data: await createRule(session.user.id, input) }, { status: 201 });
+    return Response.json(
+      { data: await createRule(session.user.id, input) },
+      { status: 201 },
+    );
   });
 }

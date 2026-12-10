@@ -1,6 +1,9 @@
 import { metaConfig, webhookSecrets } from "@/lib/config";
 import { safeEqual } from "@/lib/crypto";
-import { parseMetaWebhook, verifyMetaSignature } from "@/lib/integrations/meta-webhook";
+import {
+  parseMetaWebhook,
+  verifyMetaSignature,
+} from "@/lib/integrations/meta-webhook";
 import { ingestComment } from "@/services/engagement.service";
 
 export const runtime = "nodejs";
@@ -27,11 +30,32 @@ export function GET(request: Request) {
 // are processed; duplicates are ignored by the engagement service.
 export async function POST(request: Request) {
   const secrets = webhookSecrets();
-  if (!secrets.length) return json({ error: { code: "WEBHOOK_NOT_CONFIGURED", message: "Webhook belum dikonfigurasi." } }, 503);
-  if (Number(request.headers.get("content-length") ?? 0) > 1_000_000) return json({ error: { code: "TOO_LARGE" } }, 413);
+  if (!secrets.length)
+    return json(
+      {
+        error: {
+          code: "WEBHOOK_NOT_CONFIGURED",
+          message: "Webhook belum dikonfigurasi.",
+        },
+      },
+      503,
+    );
+  if (Number(request.headers.get("content-length") ?? 0) > 1_000_000)
+    return json({ error: { code: "TOO_LARGE" } }, 413);
   const raw = await request.text();
-  if (!verifyMetaSignature(raw, request.headers.get("x-hub-signature-256"), secrets))
-    return json({ error: { code: "INVALID_SIGNATURE", message: "Signature tidak valid." } }, 401);
+  if (
+    !verifyMetaSignature(
+      raw,
+      request.headers.get("x-hub-signature-256"),
+      secrets,
+    )
+  )
+    return json(
+      {
+        error: { code: "INVALID_SIGNATURE", message: "Signature tidak valid." },
+      },
+      401,
+    );
   let body: unknown;
   try {
     body = JSON.parse(raw);
@@ -44,7 +68,10 @@ export async function POST(request: Request) {
     try {
       results.push(await ingestComment(event));
     } catch (error) {
-      console.error("Webhook event failed:", error instanceof Error ? error.name : "UnknownError");
+      console.error(
+        "Webhook event failed:",
+        error instanceof Error ? error.name : "UnknownError",
+      );
       results.push({ status: "error" });
     }
   }

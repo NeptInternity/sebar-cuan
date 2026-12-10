@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 export const css = `
 .ms-root { --ms-bg:#e9e9e6; --ms-card:#fff; --ms-panel:#f4f4f1; --ms-line:#e4e4df; --ms-ink:#151515; --ms-ink-hover:#2c2c2c; --ms-on-dark:#fff; --ms-muted:#5f5f5a; --ms-orange:#cc4519; --ms-orange-tint:#fde8df; --ms-red:#b8321a; --ms-glass:rgb(255 255 255 / 14%); --ms-hatch-a:#d9471a; --ms-hatch-b:#c23f14;
@@ -38,72 +38,198 @@ export const css = `
 .ms-link { color:var(--ms-ink); font-weight:500; }
 .ms-note { padding:10px 12px; border-radius:12px; background:var(--ms-orange-tint); color:var(--ms-ink); font-size:12px; line-height:1.5; }
 @media (max-width: 900px) { .ms-root { grid-template-columns:minmax(0,1fr); } .ms-hero h1 { font-size:32px; } .ms-points { grid-template-columns:minmax(0,1fr); } }
-`
+`;
 
 export default function Page() {
-  const [mode, setMode] = useState('masuk')
-  const [email, setEmail] = useState('')
-  const [agree, setAgree] = useState(false)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [mode, setMode] = useState("masuk");
+  const [email, setEmail] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const submit = event => {
-    event.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Masukkan alamat email yang valid.'); return }
-    if (mode === 'daftar' && !agree) { setError('Setujui syarat dan kebijakan privasi untuk mendaftar.'); return }
-    setError(''); setBusy(true)
-    setTimeout(() => { setBusy(false); setSent(true) }, 800)
-  }
+  const submit = (event) => {
+    event.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Masukkan alamat email yang valid.");
+      return;
+    }
+    if (mode === "daftar" && !agree) {
+      setError("Setujui syarat dan kebijakan privasi untuk mendaftar.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    setTimeout(() => {
+      setBusy(false);
+      setSent(true);
+    }, 800);
+  };
 
   return (
     <div className="ms-root" data-node-id="masuk.page">
       <section className="ms-hero" aria-label="Tentang Sebar Cuan">
-        <div className="ms-brand"><span className="ms-mark" aria-hidden="true">S</span>Sebar Cuan</div>
+        <div className="ms-brand">
+          <span className="ms-mark" aria-hidden="true">
+            S
+          </span>
+          Sebar Cuan
+        </div>
         <div>
           <h1>Satu tempat untuk konten affiliate yang rapi dan terukur.</h1>
-          <p>Cari produk, buat video vertikal, jadwalkan ke Instagram, Facebook, dan Threads, lalu lihat klik sampai komisi.</p>
+          <p>
+            Cari produk, buat video vertikal, jadwalkan ke Instagram, Facebook,
+            dan Threads, lalu lihat klik sampai komisi.
+          </p>
         </div>
         <ul className="ms-points">
-          <li><iconify-icon icon="lucide:link" aria-hidden="true"></iconify-icon>Link pelacak per platform dengan subId</li>
-          <li><iconify-icon icon="lucide:calendar-clock" aria-hidden="true"></iconify-icon>Publikasi terjadwal lewat API resmi</li>
-          <li><iconify-icon icon="lucide:badge-check" aria-hidden="true"></iconify-icon>Disclosure affiliate otomatis di setiap konten</li>
+          <li>
+            <iconify-icon icon="lucide:link" aria-hidden="true"></iconify-icon>
+            Link pelacak per platform dengan subId
+          </li>
+          <li>
+            <iconify-icon
+              icon="lucide:calendar-clock"
+              aria-hidden="true"
+            ></iconify-icon>
+            Publikasi terjadwal lewat API resmi
+          </li>
+          <li>
+            <iconify-icon
+              icon="lucide:badge-check"
+              aria-hidden="true"
+            ></iconify-icon>
+            Disclosure affiliate otomatis di setiap konten
+          </li>
         </ul>
       </section>
 
       <section className="ms-side">
         {sent ? (
           <div className="ms-form" role="status">
-            <span className="ms-mark" style={{ background: 'var(--ms-orange)' }} aria-hidden="true"><iconify-icon icon="lucide:mail-check"></iconify-icon></span>
+            <span
+              className="ms-mark"
+              style={{ background: "var(--ms-orange)" }}
+              aria-hidden="true"
+            >
+              <iconify-icon icon="lucide:mail-check"></iconify-icon>
+            </span>
             <h2>Cek email kamu</h2>
-            <p className="ms-sub">Link masuk sudah dikirim ke <strong style={{ color: 'var(--ms-ink)' }}>{email}</strong>. Link berlaku 15 menit.</p>
-            <a className="ms-btn" href="#/beranda">Lanjut ke beranda (demo)</a>
-            <button type="button" className="ms-btn ms-btn--light" onClick={() => setSent(false)}>Pakai email lain</button>
+            <p className="ms-sub">
+              Link masuk sudah dikirim ke{" "}
+              <strong style={{ color: "var(--ms-ink)" }}>{email}</strong>. Link
+              berlaku 15 menit.
+            </p>
+            <a className="ms-btn" href="#/beranda">
+              Lanjut ke beranda (demo)
+            </a>
+            <button
+              type="button"
+              className="ms-btn ms-btn--light"
+              onClick={() => setSent(false)}
+            >
+              Pakai email lain
+            </button>
           </div>
         ) : (
-          <form className="ms-form" onSubmit={submit} noValidate aria-labelledby="ms-title">
+          <form
+            className="ms-form"
+            onSubmit={submit}
+            noValidate
+            aria-labelledby="ms-title"
+          >
             <div>
-              <h2 id="ms-title">{mode === 'masuk' ? 'Masuk ke akunmu' : 'Buat akun kreator'}</h2>
-              <p className="ms-sub" style={{ marginTop: '4px' }}>Tanpa password, kami kirim link masuk ke email.</p>
+              <h2 id="ms-title">
+                {mode === "masuk" ? "Masuk ke akunmu" : "Buat akun kreator"}
+              </h2>
+              <p className="ms-sub" style={{ marginTop: "4px" }}>
+                Tanpa password, kami kirim link masuk ke email.
+              </p>
             </div>
-            <div className="ms-tabs" role="tablist" aria-label="Masuk atau daftar">
-              <button type="button" role="tab" aria-selected={mode === 'masuk'} onClick={() => { setMode('masuk'); setError('') }}>Masuk</button>
-              <button type="button" role="tab" aria-selected={mode === 'daftar'} onClick={() => { setMode('daftar'); setError('') }}>Daftar</button>
+            <div
+              className="ms-tabs"
+              role="tablist"
+              aria-label="Masuk atau daftar"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "masuk"}
+                onClick={() => {
+                  setMode("masuk");
+                  setError("");
+                }}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "daftar"}
+                onClick={() => {
+                  setMode("daftar");
+                  setError("");
+                }}
+              >
+                Daftar
+              </button>
             </div>
-            <a className="ms-btn ms-btn--light" href="#/beranda"><iconify-icon icon="logos:google-icon" aria-hidden="true"></iconify-icon>Lanjut dengan Google</a>
+            <a className="ms-btn ms-btn--light" href="#/beranda">
+              <iconify-icon
+                icon="logos:google-icon"
+                aria-hidden="true"
+              ></iconify-icon>
+              Lanjut dengan Google
+            </a>
             <div className="ms-or">atau dengan email</div>
-            <label className="ms-field">Email
-              <input className="ms-input" type="email" autoComplete="email" value={email} placeholder="nama@email.com" aria-invalid={error.includes('email') ? 'true' : 'false'} aria-describedby="ms-error" onChange={event => setEmail(event.target.value)} />
+            <label className="ms-field">
+              Email
+              <input
+                className="ms-input"
+                type="email"
+                autoComplete="email"
+                value={email}
+                placeholder="nama@email.com"
+                aria-invalid={error.includes("email") ? "true" : "false"}
+                aria-describedby="ms-error"
+                onChange={(event) => setEmail(event.target.value)}
+              />
             </label>
-            {mode === 'daftar' ? (
-              <label className="ms-check"><input type="checkbox" checked={agree} onChange={event => setAgree(event.target.checked)} /><span>Saya setuju dengan syarat layanan dan <a className="ms-link" href="#/privasi">kebijakan privasi</a>, termasuk kewajiban mencantumkan disclosure affiliate.</span></label>
+            {mode === "daftar" ? (
+              <label className="ms-check">
+                <input
+                  type="checkbox"
+                  checked={agree}
+                  onChange={(event) => setAgree(event.target.checked)}
+                />
+                <span>
+                  Saya setuju dengan syarat layanan dan{" "}
+                  <a className="ms-link" href="#/privasi">
+                    kebijakan privasi
+                  </a>
+                  , termasuk kewajiban mencantumkan disclosure affiliate.
+                </span>
+              </label>
             ) : null}
-            {error ? <p id="ms-error" className="ms-error" role="alert">{error}</p> : null}
-            <button type="submit" className="ms-btn" disabled={busy}>{busy ? 'Mengirim link…' : mode === 'masuk' ? 'Kirim link masuk' : 'Daftar & kirim link'}</button>
-            <p className="ms-note">Sebar Cuan adalah alat independen dan tidak berafiliasi dengan Shopee maupun Meta.</p>
+            {error ? (
+              <p id="ms-error" className="ms-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button type="submit" className="ms-btn" disabled={busy}>
+              {busy
+                ? "Mengirim link…"
+                : mode === "masuk"
+                  ? "Kirim link masuk"
+                  : "Daftar & kirim link"}
+            </button>
+            <p className="ms-note">
+              Sebar Cuan adalah alat independen dan tidak berafiliasi dengan
+              Shopee maupun Meta.
+            </p>
           </form>
         )}
       </section>
     </div>
-  )
+  );
 }

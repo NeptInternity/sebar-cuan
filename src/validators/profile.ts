@@ -1,11 +1,19 @@
 import { z } from "zod";
-import { ENGAGEMENT_CAPS, PLATFORM_DAILY_POST_CAP, TIMEZONES, USERNAME_PATTERN } from "@/lib/sebar/constants";
+import {
+  ENGAGEMENT_CAPS,
+  PLATFORM_DAILY_POST_CAP,
+  TIMEZONES,
+  USERNAME_PATTERN,
+} from "@/lib/sebar/constants";
 
 export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(USERNAME_PATTERN, "3–24 karakter: huruf kecil, angka, titik, atau garis bawah.");
+  .regex(
+    USERNAME_PATTERN,
+    "3–24 karakter: huruf kecil, angka, titik, atau garis bawah.",
+  );
 
 export const updateProfileSchema = z
   .object({
@@ -22,10 +30,26 @@ export const updateSettingsSchema = z
   .object({
     limits: z
       .object({
-        commentReplyDailyLimit: z.number().int().min(0).max(ENGAGEMENT_CAPS.commentReply),
-        privateReplyDailyLimit: z.number().int().min(0).max(ENGAGEMENT_CAPS.privateReply),
-        outboundDailyLimit: z.number().int().min(0).max(ENGAGEMENT_CAPS.outbound),
-        instagramPostDailyLimit: z.number().int().min(0).max(PLATFORM_DAILY_POST_CAP.instagram),
+        commentReplyDailyLimit: z
+          .number()
+          .int()
+          .min(0)
+          .max(ENGAGEMENT_CAPS.commentReply),
+        privateReplyDailyLimit: z
+          .number()
+          .int()
+          .min(0)
+          .max(ENGAGEMENT_CAPS.privateReply),
+        outboundDailyLimit: z
+          .number()
+          .int()
+          .min(0)
+          .max(ENGAGEMENT_CAPS.outbound),
+        instagramPostDailyLimit: z
+          .number()
+          .int()
+          .min(0)
+          .max(PLATFORM_DAILY_POST_CAP.instagram),
       })
       .partial()
       .strict()
@@ -54,7 +78,10 @@ export const updateSettingsSchema = z
     outboundEnabled: z.boolean().optional(),
   })
   .strict()
-  .refine((value) => Object.keys(value).length > 0, "Isi minimal satu pengaturan.");
+  .refine(
+    (value) => Object.keys(value).length > 0,
+    "Isi minimal satu pengaturan.",
+  );
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;

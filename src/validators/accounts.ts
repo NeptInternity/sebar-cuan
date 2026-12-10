@@ -3,7 +3,10 @@ import { platformSchema } from "./common";
 
 export const shopeeCredentialsSchema = z
   .object({
-    appId: z.string().trim().regex(/^\d{5,20}$/, "AppID Shopee berupa angka."),
+    appId: z
+      .string()
+      .trim()
+      .regex(/^\d{5,20}$/, "AppID Shopee berupa angka."),
     secret: z.string().trim().min(8).max(200),
   })
   .strict();

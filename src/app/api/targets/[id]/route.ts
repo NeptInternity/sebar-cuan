@@ -10,8 +10,13 @@ export function PATCH(request: Request, context: Context) {
   return withApiSession(request, async (session) => {
     const id = idSchema.parse((await context.params).id);
     const input = rescheduleTargetSchema.parse(await readJson(request));
-    const content = await rescheduleTarget(session.user.id, id, input.scheduledAt);
-    if (!content) throw new ApiError(404, "NOT_FOUND", "Jadwal tidak ditemukan.");
+    const content = await rescheduleTarget(
+      session.user.id,
+      id,
+      input.scheduledAt,
+    );
+    if (!content)
+      throw new ApiError(404, "NOT_FOUND", "Jadwal tidak ditemukan.");
     return Response.json({ data: content });
   });
 }

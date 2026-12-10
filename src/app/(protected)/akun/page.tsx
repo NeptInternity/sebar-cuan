@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 import AkunPrototype from "@/features/sebar/pages/akun";
 import { integrationsMode } from "@/lib/config";
 import { requireSession } from "@/lib/session";
-import { getShopeeStatus, listSocialAccounts } from "@/services/accounts.service";
+import {
+  getShopeeStatus,
+  listSocialAccounts,
+} from "@/services/accounts.service";
 import { listNotifications } from "@/services/audit.service";
 
 export const metadata: Metadata = { title: "Akun terhubung" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { user } = await requireSession();
   const [accounts, shopee, notifications, query] = await Promise.all([
     listSocialAccounts(user.id),

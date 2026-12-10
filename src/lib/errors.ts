@@ -1,12 +1,7 @@
 // Domain errors thrown by services. Services never build HTTP responses; the
 // API layer (src/lib/api.ts) maps each kind to a status code.
 export type ServiceErrorKind =
-  | "not_found"
-  | "conflict"
-  | "invalid"
-  | "forbidden"
-  | "limit"
-  | "unavailable";
+  "not_found" | "conflict" | "invalid" | "forbidden" | "limit" | "unavailable";
 
 export class ServiceError extends Error {
   constructor(

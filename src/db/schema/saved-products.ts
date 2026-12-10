@@ -26,14 +26,22 @@ export const savedProducts = pgTable(
     bioCaption: varchar("bio_caption", { length: 120 }).default("").notNull(),
     showInBio: boolean("show_in_bio").default(false).notNull(),
     isTopPerformer: boolean("is_top_performer").default(false).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [
-    uniqueIndex("saved_products_user_product_idx").on(table.userId, table.productId),
-    uniqueIndex("saved_products_user_bio_number_idx").on(table.userId, table.bioNumber),
+    uniqueIndex("saved_products_user_product_idx").on(
+      table.userId,
+      table.productId,
+    ),
+    uniqueIndex("saved_products_user_bio_number_idx").on(
+      table.userId,
+      table.bioNumber,
+    ),
   ],
 );

@@ -26,7 +26,14 @@ export function mediaNeed(platform: Platform, targetType: string): MediaNeed {
   }
 }
 
-export type ContentStatus = "draft" | "scheduled" | "publishing" | "published" | "partial" | "failed" | "cancelled";
+export type ContentStatus =
+  | "draft"
+  | "scheduled"
+  | "publishing"
+  | "published"
+  | "partial"
+  | "failed"
+  | "cancelled";
 
 // Content status follows its targets: one failed target next to a published
 // one makes the whole post "partial" (PRD: status parsial).
@@ -37,13 +44,22 @@ export function contentStatusFor(
   const active = targets.filter((target) => target.status !== "cancelled");
   if (!active.length) return "cancelled";
   if (active.every((target) => target.status === "draft")) return "draft";
-  if (active.every((target) => target.status === "published")) return "published";
-  const waiting = active.filter((target) => target.status === "pending" || target.status === "processing");
+  if (active.every((target) => target.status === "published"))
+    return "published";
+  const waiting = active.filter(
+    (target) => target.status === "pending" || target.status === "processing",
+  );
   if (waiting.length) {
     const started =
-      active.some((target) => ["processing", "published", "failed"].includes(target.status)) ||
-      waiting.some((target) => target.scheduledAt.getTime() <= now.getTime() + 60_000);
+      active.some((target) =>
+        ["processing", "published", "failed"].includes(target.status),
+      ) ||
+      waiting.some(
+        (target) => target.scheduledAt.getTime() <= now.getTime() + 60_000,
+      );
     return started ? "publishing" : "scheduled";
   }
-  return active.some((target) => target.status === "published") ? "partial" : "failed";
+  return active.some((target) => target.status === "published")
+    ? "partial"
+    : "failed";
 }

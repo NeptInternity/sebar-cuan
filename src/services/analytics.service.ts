@@ -17,7 +17,12 @@ import { shopeeClient } from "@/lib/integrations/shopee";
 import { socialAdapter } from "@/lib/integrations/social";
 import type { Platform } from "@/lib/sebar/constants";
 import { localDate, startOfLocalDay } from "@/lib/sebar/format";
-import { getShopeeStatus, getAccountAuth, listSocialAccounts, loadShopeeCredentials } from "./accounts.service";
+import {
+  getShopeeStatus,
+  getAccountAuth,
+  listSocialAccounts,
+  loadShopeeCredentials,
+} from "./accounts.service";
 import { recordAudit } from "./audit.service";
 import { creatorTimezone } from "./content.service";
 import { enqueueJob } from "./jobs.service";
@@ -26,13 +31,26 @@ const DAY = 86_400_000;
 const VALID_ORDER = ["pending", "completed", "validated"];
 
 const pct = (current: number, previous: number) =>
-  previous === 0 ? (current > 0 ? 100 : 0) : Math.round(((current - previous) / previous) * 100);
+  previous === 0
+    ? current > 0
+      ? 100
+      : 0
+    : Math.round(((current - previous) / previous) * 100);
 
-async function countClicks(userId: string, from: Date, to: Date, platform?: string, productId?: string) {
+async function countClicks(
+  userId: string,
+  from: Date,
+  to: Date,
+  platform?: string,
+  productId?: string,
+) {
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(clickEvents)
-    .innerJoin(affiliateLinks, eq(affiliateLinks.id, clickEvents.affiliateLinkId))
+    .innerJoin(
+      affiliateLinks,
+      eq(affiliateLinks.id, clickEvents.affiliateLinkId),
+    )
     .where(
       and(
         eq(clickEvents.userId, userId),
@@ -64,16 +82,27 @@ async function sumCommission(
         inArray(commissionRecords.status, options.statuses ?? VALID_ORDER),
         gte(commissionRecords.occurredAt, from),
         lt(commissionRecords.occurredAt, to),
-        options.platform ? eq(commissionRecords.platform, options.platform) : undefined,
-        options.productId ? eq(commissionRecords.productId, options.productId) : undefined,
+        options.platform
+          ? eq(commissionRecords.platform, options.platform)
+          : undefined,
+        options.productId
+          ? eq(commissionRecords.productId, options.productId)
+          : undefined,
       ),
     );
   return row;
 }
 
-async function sumViews(userId: string, fromDate: string, toDate: string, platform?: string) {
+async function sumViews(
+  userId: string,
+  fromDate: string,
+  toDate: string,
+  platform?: string,
+) {
   const [row] = await db
-    .select({ views: sql<number>`coalesce(sum(${analyticsMetrics.metricValue}), 0)::float` })
+    .select({
+      views: sql<number>`coalesce(sum(${analyticsMetrics.metricValue}), 0)::float`,
+    })
     .from(analyticsMetrics)
     .where(
       and(
@@ -96,18 +125,39 @@ export async function getDashboard(userId: string) {
   const tomorrow = new Date(today.getTime() + DAY);
   const yesterday = new Date(today.getTime() - DAY);
   const monthStart = startOfLocalDay(`${todayKey.slice(0, 7)}-01`, timezone);
-  const prevMonthStart = startOfLocalDay(localDate(new Date(monthStart.getTime() - 15 * DAY), timezone).slice(0, 7) + "-01", timezone);
-  const prevMonthSameDay = new Date(prevMonthStart.getTime() + (now.getTime() - monthStart.getTime()));
+  const prevMonthStart = startOfLocalDay(
+    localDate(new Date(monthStart.getTime() - 15 * DAY), timezone).slice(0, 7) +
+      "-01",
+    timezone,
+  );
+  const prevMonthSameDay = new Date(
+    prevMonthStart.getTime() + (now.getTime() - monthStart.getTime()),
+  );
   const weekStart = new Date(today.getTime() - 6 * DAY);
   const prevWeekStart = new Date(weekStart.getTime() - 7 * DAY);
 
-  const [clicksToday, clicksYesterday, ordersMonth, ordersPrevMonth, viewsWeek, viewsPrevWeek] = await Promise.all([
+  const [
+    clicksToday,
+    clicksYesterday,
+    ordersMonth,
+    ordersPrevMonth,
+    viewsWeek,
+    viewsPrevWeek,
+  ] = await Promise.all([
     countClicks(userId, today, tomorrow),
     countClicks(userId, yesterday, today),
     sumCommission(userId, monthStart, tomorrow),
     sumCommission(userId, prevMonthStart, prevMonthSameDay),
-    sumViews(userId, localDate(weekStart, timezone), localDate(tomorrow, timezone)),
-    sumViews(userId, localDate(prevWeekStart, timezone), localDate(weekStart, timezone)),
+    sumViews(
+      userId,
+      localDate(weekStart, timezone),
+      localDate(tomorrow, timezone),
+    ),
+    sumViews(
+      userId,
+      localDate(prevWeekStart, timezone),
+      localDate(weekStart, timezone),
+    ),
   ]);
 
   const [scheduled] = await db
@@ -137,7 +187,10 @@ export async function getDashboard(userId: string) {
       and(
         eq(commissionRecords.userId, userId),
         inArray(commissionRecords.status, VALID_ORDER),
-        gte(commissionRecords.occurredAt, new Date(monthStart.getTime() - 7 * 31 * DAY)),
+        gte(
+          commissionRecords.occurredAt,
+          new Date(monthStart.getTime() - 7 * 31 * DAY),
+        ),
       ),
     )
     .groupBy(sql`1`)
@@ -148,7 +201,11 @@ export async function getDashboard(userId: string) {
     const date = new Date(Date.UTC(year, month - 1 - back, 1));
     const key = date.toISOString().slice(0, 7);
     const found = months.find((row) => row.month === key);
-    monthly.push({ month: key, bio: found?.bio ?? 0, direct: found?.direct ?? 0 });
+    monthly.push({
+      month: key,
+      bio: found?.bio ?? 0,
+      direct: found?.direct ?? 0,
+    });
   }
 
   const bioTop = await db
@@ -164,7 +221,9 @@ export async function getDashboard(userId: string) {
     })
     .from(savedProducts)
     .innerJoin(products, eq(products.id, savedProducts.productId))
-    .where(and(eq(savedProducts.userId, userId), eq(savedProducts.showInBio, true)))
+    .where(
+      and(eq(savedProducts.userId, userId), eq(savedProducts.showInBio, true)),
+    )
     .orderBy(desc(sql`8`), desc(savedProducts.bioNumber))
     .limit(4);
 
@@ -184,19 +243,44 @@ export async function getDashboard(userId: string) {
     })
     .from(postTargets)
     .innerJoin(contentPosts, eq(contentPosts.id, postTargets.contentPostId))
-    .where(and(eq(postTargets.userId, userId), sql`${postTargets.status} <> 'draft'`))
-    .orderBy(desc(sql`coalesce(${postTargets.publishedAt}, ${postTargets.scheduledAt})`))
+    .where(
+      and(
+        eq(postTargets.userId, userId),
+        sql`${postTargets.status} <> 'draft'`,
+      ),
+    )
+    .orderBy(
+      desc(
+        sql`coalesce(${postTargets.publishedAt}, ${postTargets.scheduledAt})`,
+      ),
+    )
     .limit(8);
 
-  const count = async (query: Promise<{ count: number }[]>) => (await query)[0]?.count ?? 0;
+  const count = async (query: Promise<{ count: number }[]>) =>
+    (await query)[0]?.count ?? 0;
   const counts = {
-    links: await count(db.select({ count: sql<number>`count(*)::int` }).from(affiliateLinks).where(eq(affiliateLinks.userId, userId))),
-    contents: await count(db.select({ count: sql<number>`count(*)::int` }).from(contentPosts).where(eq(contentPosts.userId, userId))),
+    links: await count(
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(affiliateLinks)
+        .where(eq(affiliateLinks.userId, userId)),
+    ),
+    contents: await count(
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(contentPosts)
+        .where(eq(contentPosts.userId, userId)),
+    ),
     unread: await count(
       db
         .select({ count: sql<number>`count(*)::int` })
         .from(notifications)
-        .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false))),
+        .where(
+          and(
+            eq(notifications.userId, userId),
+            eq(notifications.isRead, false),
+          ),
+        ),
     ),
   };
   const accounts = await listSocialAccounts(userId);
@@ -206,14 +290,20 @@ export async function getDashboard(userId: string) {
     timezone,
     mode: integrationsMode(),
     stats: {
-      clicksToday: { value: clicksToday, delta: pct(clicksToday, clicksYesterday) },
+      clicksToday: {
+        value: clicksToday,
+        delta: pct(clicksToday, clicksYesterday),
+      },
       ordersThisMonth: {
         value: ordersMonth.orders,
         commission: ordersMonth.amount,
         delta: pct(ordersMonth.orders, ordersPrevMonth.orders),
       },
       viewsThisWeek: { value: viewsWeek, delta: pct(viewsWeek, viewsPrevWeek) },
-      scheduledToday: { value: scheduled.count, platforms: scheduled.platforms },
+      scheduledToday: {
+        value: scheduled.count,
+        platforms: scheduled.platforms,
+      },
     },
     monthlyCommission: monthly,
     bioTop,
@@ -237,25 +327,49 @@ export async function getAnalytics(
 ) {
   const timezone = await creatorTimezone(userId);
   const now = new Date();
-  const end = new Date(startOfLocalDay(localDate(now, timezone), timezone).getTime() + DAY);
+  const end = new Date(
+    startOfLocalDay(localDate(now, timezone), timezone).getTime() + DAY,
+  );
   const start = new Date(end.getTime() - input.days * DAY);
   const prevStart = new Date(start.getTime() - input.days * DAY);
   const { platform, productId } = input;
 
-  const [clicks, prevClicks, money, prevMoney, views, prevViews] = await Promise.all([
-    countClicks(userId, start, end, platform, productId),
-    countClicks(userId, prevStart, start, platform, productId),
-    sumCommission(userId, start, end, { platform, productId }),
-    sumCommission(userId, prevStart, start, { platform, productId }),
-    productId ? Promise.resolve(0) : sumViews(userId, localDate(start, timezone), localDate(end, timezone), platform),
-    productId ? Promise.resolve(0) : sumViews(userId, localDate(prevStart, timezone), localDate(start, timezone), platform),
-  ]);
+  const [clicks, prevClicks, money, prevMoney, views, prevViews] =
+    await Promise.all([
+      countClicks(userId, start, end, platform, productId),
+      countClicks(userId, prevStart, start, platform, productId),
+      sumCommission(userId, start, end, { platform, productId }),
+      sumCommission(userId, prevStart, start, { platform, productId }),
+      productId
+        ? Promise.resolve(0)
+        : sumViews(
+            userId,
+            localDate(start, timezone),
+            localDate(end, timezone),
+            platform,
+          ),
+      productId
+        ? Promise.resolve(0)
+        : sumViews(
+            userId,
+            localDate(prevStart, timezone),
+            localDate(start, timezone),
+            platform,
+          ),
+    ]);
 
-  const dayExpr = (column: unknown) => sql<string>`to_char(${column} at time zone ${timezone}, 'YYYY-MM-DD')`;
+  const dayExpr = (column: unknown) =>
+    sql<string>`to_char(${column} at time zone ${timezone}, 'YYYY-MM-DD')`;
   const clickDays = await db
-    .select({ date: dayExpr(clickEvents.createdAt), clicks: sql<number>`count(*)::int` })
+    .select({
+      date: dayExpr(clickEvents.createdAt),
+      clicks: sql<number>`count(*)::int`,
+    })
     .from(clickEvents)
-    .innerJoin(affiliateLinks, eq(affiliateLinks.id, clickEvents.affiliateLinkId))
+    .innerJoin(
+      affiliateLinks,
+      eq(affiliateLinks.id, clickEvents.affiliateLinkId),
+    )
     .where(
       and(
         eq(clickEvents.userId, userId),
@@ -286,16 +400,30 @@ export async function getAnalytics(
     )
     .groupBy(sql`1`);
   const daily = Array.from({ length: input.days }, (_, index) => {
-    const date = localDate(new Date(start.getTime() + index * DAY + 12 * 3_600_000), timezone);
+    const date = localDate(
+      new Date(start.getTime() + index * DAY + 12 * 3_600_000),
+      timezone,
+    );
     const clickRow = clickDays.find((row) => row.date === date);
     const orderRow = orderDays.find((row) => row.date === date);
-    return { date, clicks: clickRow?.clicks ?? 0, orders: orderRow?.orders ?? 0, commission: orderRow?.commission ?? 0 };
+    return {
+      date,
+      clicks: clickRow?.clicks ?? 0,
+      orders: orderRow?.orders ?? 0,
+      commission: orderRow?.commission ?? 0,
+    };
   });
 
   const platformClicks = await db
-    .select({ platform: clickEvents.platform, clicks: sql<number>`count(*)::int` })
+    .select({
+      platform: clickEvents.platform,
+      clicks: sql<number>`count(*)::int`,
+    })
     .from(clickEvents)
-    .innerJoin(affiliateLinks, eq(affiliateLinks.id, clickEvents.affiliateLinkId))
+    .innerJoin(
+      affiliateLinks,
+      eq(affiliateLinks.id, clickEvents.affiliateLinkId),
+    )
     .where(
       and(
         eq(clickEvents.userId, userId),
@@ -327,8 +455,12 @@ export async function getAnalytics(
     .map((name) => ({
       platform: name,
       clicks: platformClicks.find((row) => row.platform === name)?.clicks ?? 0,
-      orders: platformMoney.find((row) => (row.platform ?? "direct") === name)?.orders ?? 0,
-      commission: platformMoney.find((row) => (row.platform ?? "direct") === name)?.commission ?? 0,
+      orders:
+        platformMoney.find((row) => (row.platform ?? "direct") === name)
+          ?.orders ?? 0,
+      commission:
+        platformMoney.find((row) => (row.platform ?? "direct") === name)
+          ?.commission ?? 0,
     }))
     .filter((row) => !platform || row.platform === platform);
 
@@ -343,7 +475,13 @@ export async function getAnalytics(
       commission: sql<number>`(select coalesce(sum(${commissionRecords.amount}), 0)::float from ${commissionRecords} where ${commissionRecords.productId} = ${products.id} and ${commissionRecords.userId} = ${userId} and ${commissionRecords.status} <> 'cancelled' and ${commissionRecords.occurredAt} >= ${start} and ${commissionRecords.occurredAt} < ${end} ${platform ? sql`and ${commissionRecords.platform} = ${platform}` : sql``})`,
     })
     .from(products)
-    .leftJoin(savedProducts, and(eq(savedProducts.productId, products.id), eq(savedProducts.userId, userId)))
+    .leftJoin(
+      savedProducts,
+      and(
+        eq(savedProducts.productId, products.id),
+        eq(savedProducts.userId, userId),
+      ),
+    )
     .where(
       and(
         eq(products.userId, userId),
@@ -361,7 +499,9 @@ export async function getAnalytics(
       contentId: contentPosts.id,
       title: contentPosts.title,
       publishedAt: contentPosts.publishedAt,
-      platforms: sql<{ platform: Platform; targetType: string; permalink: string | null }[]>`(select coalesce(json_agg(json_build_object('platform', ${postTargets.platform}, 'targetType', ${postTargets.targetType}, 'permalink', ${postTargets.permalink})), '[]'::json) from ${postTargets} where ${postTargets.contentPostId} = "content_posts"."id" and ${postTargets.status} = 'published' ${platform ? sql`and ${postTargets.platform} = ${platform}` : sql``})`,
+      platforms: sql<
+        { platform: Platform; targetType: string; permalink: string | null }[]
+      >`(select coalesce(json_agg(json_build_object('platform', ${postTargets.platform}, 'targetType', ${postTargets.targetType}, 'permalink', ${postTargets.permalink})), '[]'::json) from ${postTargets} where ${postTargets.contentPostId} = "content_posts"."id" and ${postTargets.status} = 'published' ${platform ? sql`and ${postTargets.platform} = ${platform}` : sql``})`,
       views: sql<number>`(select coalesce(sum(${analyticsMetrics.metricValue}), 0)::float from ${analyticsMetrics} join ${postTargets} on "post_targets"."id" = "analytics_metrics"."entity_id" where ${postTargets.contentPostId} = "content_posts"."id" and ${analyticsMetrics.metricName} = 'views' and ${analyticsMetrics.periodDate} >= ${localDate(start, timezone)}::date ${platform ? sql`and ${analyticsMetrics.platform} = ${platform}` : sql``})`,
       clicks: sql<number>`(select count(*)::int from ${clickEvents} where ${clickEvents.contentPostId} = "content_posts"."id" and not ${clickEvents.isBot} and ${clickEvents.createdAt} >= ${start} ${platform ? sql`and ${clickEvents.platform} = ${platform}` : sql``})`,
       linkClicks: sql<number>`(select count(*)::int from ${clickEvents} where ${clickEvents.affiliateLinkId} = "content_posts"."affiliate_link_id" and not ${clickEvents.isBot} and ${clickEvents.createdAt} >= ${start} ${platform ? sql`and ${clickEvents.platform} = ${platform}` : sql``})`,
@@ -386,23 +526,40 @@ export async function getAnalytics(
     days: input.days,
     totals: {
       clicks: { value: clicks, delta: pct(clicks, prevClicks) },
-      orders: { value: money.orders, delta: pct(money.orders, prevMoney.orders) },
-      commission: { value: money.amount, delta: pct(money.amount, prevMoney.amount) },
+      orders: {
+        value: money.orders,
+        delta: pct(money.orders, prevMoney.orders),
+      },
+      commission: {
+        value: money.amount,
+        delta: pct(money.amount, prevMoney.amount),
+      },
       views: { value: views, delta: pct(views, prevViews) },
-      conversionRate: clicks ? Math.round((money.orders / clicks) * 1000) / 10 : 0,
+      conversionRate: clicks
+        ? Math.round((money.orders / clicks) * 1000) / 10
+        : 0,
       clickThroughRate: views ? Math.round((clicks / views) * 1000) / 10 : 0,
     },
     daily,
     byPlatform,
     byProduct,
-    byContent: byContent.map((row) => ({ ...row, clicks: row.clicks || row.linkClicks })),
+    byContent: byContent.map((row) => ({
+      ...row,
+      clicks: row.clicks || row.linkClicks,
+    })),
   };
 }
 
 // ---------- Sync (worker) ----------
 
 export async function requestSync(userId: string) {
-  const job = await enqueueJob({ type: "sync_analytics", userId, payload: {}, dedupeKey: `sync:${userId}`, maxAttempts: 3 });
+  const job = await enqueueJob({
+    type: "sync_analytics",
+    userId,
+    payload: {},
+    dedupeKey: `sync:${userId}`,
+    maxAttempts: 3,
+  });
   return { queued: Boolean(job) };
 }
 
@@ -436,7 +593,8 @@ async function syncMockCommissions(userId: string) {
   for (const row of rows.rows) {
     const price = Number(row.price ?? 100_000);
     const occurredAt = new Date(row.created_at);
-    const status = Date.now() - occurredAt.getTime() > 7 * DAY ? "completed" : "pending";
+    const status =
+      Date.now() - occurredAt.getTime() > 7 * DAY ? "completed" : "pending";
     await db
       .insert(commissionRecords)
       .values({
@@ -453,7 +611,11 @@ async function syncMockCommissions(userId: string) {
         occurredAt,
       })
       .onConflictDoUpdate({
-        target: [commissionRecords.userId, commissionRecords.orderId, commissionRecords.itemId],
+        target: [
+          commissionRecords.userId,
+          commissionRecords.orderId,
+          commissionRecords.itemId,
+        ],
         set: { status, syncedAt: new Date() },
       });
     count += 1;
@@ -465,9 +627,17 @@ async function syncMockCommissions(userId: string) {
 async function syncShopeeCommissions(userId: string) {
   const credentials = await loadShopeeCredentials(userId);
   if (!credentials) return 0;
-  const conversions = await shopeeClient(credentials).conversionReport(new Date(Date.now() - 30 * DAY), new Date());
+  const conversions = await shopeeClient(credentials).conversionReport(
+    new Date(Date.now() - 30 * DAY),
+    new Date(),
+  );
   const links = await db
-    .select({ id: affiliateLinks.id, productId: affiliateLinks.productId, platform: affiliateLinks.platform, subIds: affiliateLinks.subIds })
+    .select({
+      id: affiliateLinks.id,
+      productId: affiliateLinks.productId,
+      platform: affiliateLinks.platform,
+      subIds: affiliateLinks.subIds,
+    })
     .from(affiliateLinks)
     .where(eq(affiliateLinks.userId, userId));
   const bySubIds = new Map(links.map((link) => [link.subIds.join("-"), link]));
@@ -489,8 +659,16 @@ async function syncShopeeCommissions(userId: string) {
         occurredAt: conversion.purchaseTime,
       })
       .onConflictDoUpdate({
-        target: [commissionRecords.userId, commissionRecords.orderId, commissionRecords.itemId],
-        set: { status: conversion.status, amount: conversion.commission, syncedAt: new Date() },
+        target: [
+          commissionRecords.userId,
+          commissionRecords.orderId,
+          commissionRecords.itemId,
+        ],
+        set: {
+          status: conversion.status,
+          amount: conversion.commission,
+          syncedAt: new Date(),
+        },
       });
   }
   return conversions.length;
@@ -502,7 +680,12 @@ async function syncInsights(userId: string) {
   const timezone = await creatorTimezone(userId);
   const today = localDate(new Date(), timezone);
   const targets = await db
-    .select({ id: postTargets.id, platform: postTargets.platform, targetType: postTargets.targetType, externalPostId: postTargets.externalPostId })
+    .select({
+      id: postTargets.id,
+      platform: postTargets.platform,
+      targetType: postTargets.targetType,
+      externalPostId: postTargets.externalPostId,
+    })
     .from(postTargets)
     .where(
       and(
@@ -520,7 +703,11 @@ async function syncInsights(userId: string) {
     if (!account || !target.externalPostId) continue;
     let insight;
     try {
-      insight = await adapter.insights(account, target.externalPostId, target.targetType);
+      insight = await adapter.insights(
+        account,
+        target.externalPostId,
+        target.targetType,
+      );
     } catch {
       continue;
     }
@@ -545,7 +732,15 @@ async function syncInsights(userId: string) {
     for (const [metricName, metricValue] of Object.entries(metrics))
       await db
         .insert(analyticsMetrics)
-        .values({ userId, entityType: "post_target", entityId: target.id, platform: target.platform, metricName, metricValue, periodDate: today })
+        .values({
+          userId,
+          entityType: "post_target",
+          entityId: target.id,
+          platform: target.platform,
+          metricName,
+          metricValue,
+          periodDate: today,
+        })
         .onConflictDoUpdate({
           target: [
             analyticsMetrics.userId,
@@ -563,7 +758,10 @@ async function syncInsights(userId: string) {
 }
 
 export async function syncAnalytics(userId: string) {
-  const commissions = integrationsMode() === "mock" ? await syncMockCommissions(userId) : await syncShopeeCommissions(userId);
+  const commissions =
+    integrationsMode() === "mock"
+      ? await syncMockCommissions(userId)
+      : await syncShopeeCommissions(userId);
   const insights = await syncInsights(userId);
   // The three best earners of the last 30 days get the "Produk terbaik" badge.
   await db.execute(sql`
@@ -573,13 +771,23 @@ export async function syncAnalytics(userId: string) {
         and ${commissionRecords.status} <> 'cancelled' and ${commissionRecords.occurredAt} > now() - interval '30 days'
       group by ${commissionRecords.productId} order by sum(${commissionRecords.amount}) desc limit 3))
     where ${savedProducts.userId} = ${userId}`);
-  await recordAudit(userId, "analytics.synced", "analytics", null, { commissions, insights }, { source: "worker" });
+  await recordAudit(
+    userId,
+    "analytics.synced",
+    "analytics",
+    null,
+    { commissions, insights },
+    { source: "worker" },
+  );
   return { commissions, insights };
 }
 
 // Scheduler: queue a sync for every creator who has links.
 export async function enqueueSyncForAllUsers() {
-  const users = await db.selectDistinct({ userId: affiliateLinks.userId }).from(affiliateLinks).limit(1000);
+  const users = await db
+    .selectDistinct({ userId: affiliateLinks.userId })
+    .from(affiliateLinks)
+    .limit(1000);
   for (const { userId } of users) await requestSync(userId);
   return users.length;
 }

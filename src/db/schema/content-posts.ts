@@ -1,4 +1,11 @@
-import { index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { affiliateLinks } from "./affiliate-links";
 import { mediaAssets } from "./media-assets";
 import { products } from "./products";
@@ -14,10 +21,15 @@ export const contentPosts = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     status: text("status").default("draft").notNull(),
-    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
-    affiliateLinkId: uuid("affiliate_link_id").references(() => affiliateLinks.id, {
+    productId: uuid("product_id").references(() => products.id, {
       onDelete: "set null",
     }),
+    affiliateLinkId: uuid("affiliate_link_id").references(
+      () => affiliateLinks.id,
+      {
+        onDelete: "set null",
+      },
+    ),
     mediaAssetId: uuid("media_asset_id").references(() => mediaAssets.id, {
       onDelete: "set null",
     }),
@@ -29,14 +41,22 @@ export const contentPosts = pgTable(
     clientRequestId: uuid("client_request_id"),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [
-    uniqueIndex("content_posts_user_request_idx").on(table.userId, table.clientRequestId),
-    index("content_posts_user_scheduled_idx").on(table.userId, table.scheduledAt),
+    uniqueIndex("content_posts_user_request_idx").on(
+      table.userId,
+      table.clientRequestId,
+    ),
+    index("content_posts_user_scheduled_idx").on(
+      table.userId,
+      table.scheduledAt,
+    ),
   ],
 );

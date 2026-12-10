@@ -1,4 +1,11 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 export const auditLogs = pgTable(
@@ -11,11 +18,21 @@ export const auditLogs = pgTable(
     action: text("action").notNull(),
     entityType: text("entity_type").notNull(),
     entityId: text("entity_id"),
-    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    metadata: jsonb("metadata")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
     // "web", "worker", "scheduler", or "webhook" tells where the action ran.
     source: text("source").default("web").notNull(),
     ipHash: text("ip_hash"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
-  (table) => [index("audit_logs_user_created_idx").on(table.userId, table.createdAt.desc())],
+  (table) => [
+    index("audit_logs_user_created_idx").on(
+      table.userId,
+      table.createdAt.desc(),
+    ),
+  ],
 );

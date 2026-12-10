@@ -12,7 +12,8 @@ const KEY = /^media\/[0-9a-f-]{36}\.(mp4|mov)$/;
 // browsers can seek and Meta can fetch the file while publishing.
 async function serve(request: Request, context: Context, head: boolean) {
   const key = (await context.params).key.join("/");
-  if (storageDriver() !== "local" || !KEY.test(key)) return new Response("Not found", { status: 404 });
+  if (storageDriver() !== "local" || !KEY.test(key))
+    return new Response("Not found", { status: 404 });
   const path = localPath(key);
   const info = await stat(path).catch(() => null);
   if (!info?.isFile()) return new Response("Not found", { status: 404 });
@@ -28,18 +29,25 @@ async function serve(request: Request, context: Context, head: boolean) {
   if (range && (range[1] || range[2])) {
     if (range[1]) {
       start = Number(range[1]);
-      end = range[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;
+      end = range[2]
+        ? Math.min(Number(range[2]), info.size - 1)
+        : info.size - 1;
     } else {
       start = Math.max(0, info.size - Number(range[2]));
     }
     if (start > end || start >= info.size)
-      return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${info.size}` } });
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": `bytes */${info.size}` },
+      });
     status = 206;
     headers["Content-Range"] = `bytes ${start}-${end}/${info.size}`;
   }
   headers["Content-Length"] = String(end - start + 1);
   if (head) return new Response(null, { status, headers });
-  const body = Readable.toWeb(createReadStream(path, { start, end })) as ReadableStream;
+  const body = Readable.toWeb(
+    createReadStream(path, { start, end }),
+  ) as ReadableStream;
   return new Response(body, { status, headers });
 }
 

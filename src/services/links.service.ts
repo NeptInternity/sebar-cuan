@@ -1,13 +1,23 @@
 import "server-only";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { affiliateLinks, clickEvents, commissionRecords, contentPosts, products } from "@/db/schema";
+import {
+  affiliateLinks,
+  clickEvents,
+  commissionRecords,
+  contentPosts,
+  products,
+} from "@/db/schema";
 import { goDisplayUrl, goUrl } from "@/lib/config";
 import { hashIp, randomCode } from "@/lib/crypto";
 import { invalid, notFound, ServiceError } from "@/lib/errors";
 import { IntegrationError } from "@/lib/integrations/http";
 import { shopeeClient } from "@/lib/integrations/shopee";
-import { CLICK_SOURCES, MAX_SUB_IDS, type ClickSource } from "@/lib/sebar/constants";
+import {
+  CLICK_SOURCES,
+  MAX_SUB_IDS,
+  type ClickSource,
+} from "@/lib/sebar/constants";
 import type { CreateLinkInput, ListLinksInput } from "@/validators/links";
 import { loadShopeeCredentials } from "./accounts.service";
 import { recordAudit } from "./audit.service";
@@ -16,13 +26,19 @@ import { isUniqueViolation } from "./profile.service";
 // Turns Shopee API problems into messages the creator can act on.
 export function shopeeFailure(error: unknown): never {
   if (error instanceof IntegrationError) {
-    if (error.info.code === "SHOPEE_NOT_CONNECTED") throw invalid("SHOPEE_NOT_CONNECTED", error.message);
-    throw new ServiceError("unavailable", "SHOPEE_UNAVAILABLE", `Shopee belum bisa dihubungi: ${error.message}`);
+    if (error.info.code === "SHOPEE_NOT_CONNECTED")
+      throw invalid("SHOPEE_NOT_CONNECTED", error.message);
+    throw new ServiceError(
+      "unavailable",
+      "SHOPEE_UNAVAILABLE",
+      `Shopee belum bisa dihubungi: ${error.message}`,
+    );
   }
   throw error;
 }
 
-const subId = (value: string) => value.replace(/[^A-Za-z0-9]/g, "").slice(0, 30);
+const subId = (value: string) =>
+  value.replace(/[^A-Za-z0-9]/g, "").slice(0, 30);
 
 const linkFields = {
   id: affiliateLinks.id,
@@ -45,7 +61,11 @@ const linkFields = {
 };
 
 type LinkRow = { code: string } & Record<string, unknown>;
-const withUrls = <T extends LinkRow>(row: T) => ({ ...row, goUrl: goUrl(row.code), goDisplay: goDisplayUrl(row.code) });
+const withUrls = <T extends LinkRow>(row: T) => ({
+  ...row,
+  goUrl: goUrl(row.code),
+  goDisplay: goDisplayUrl(row.code),
+});
 
 export async function getLink(userId: string, id: string) {
   const [row] = await db
@@ -66,10 +86,18 @@ export async function listLinks(userId: string, input: ListLinksInput) {
     .where(
       and(
         eq(affiliateLinks.userId, userId),
-        input.platform ? eq(affiliateLinks.platform, input.platform) : undefined,
-        input.productId ? eq(affiliateLinks.productId, input.productId) : undefined,
+        input.platform
+          ? eq(affiliateLinks.platform, input.platform)
+          : undefined,
+        input.productId
+          ? eq(affiliateLinks.productId, input.productId)
+          : undefined,
         pattern
-          ? or(ilike(affiliateLinks.label, pattern), ilike(affiliateLinks.redirectCode, pattern), ilike(sql`coalesce(${affiliateLinks.campaign}, '')`, pattern))
+          ? or(
+              ilike(affiliateLinks.label, pattern),
+              ilike(affiliateLinks.redirectCode, pattern),
+              ilike(sql`coalesce(${affiliateLinks.campaign}, '')`, pattern),
+            )
           : undefined,
       ),
     )
@@ -78,7 +106,11 @@ export async function listLinks(userId: string, input: ListLinksInput) {
     .offset(input.offset);
   return {
     data: rows.slice(0, input.limit).map(withUrls),
-    meta: { limit: input.limit, offset: input.offset, hasMore: rows.length > input.limit },
+    meta: {
+      limit: input.limit,
+      offset: input.offset,
+      hasMore: rows.length > input.limit,
+    },
   };
 }
 
@@ -89,7 +121,11 @@ export async function createLink(userId: string, input: CreateLinkInput) {
   let label = input.label ?? null;
   if (input.productId) {
     const [product] = await db
-      .select({ name: products.name, productUrl: products.productUrl, offerUrl: products.offerUrl })
+      .select({
+        name: products.name,
+        productUrl: products.productUrl,
+        offerUrl: products.offerUrl,
+      })
       .from(products)
       .where(and(eq(products.id, input.productId), eq(products.userId, userId)))
       .limit(1);
@@ -97,12 +133,20 @@ export async function createLink(userId: string, input: CreateLinkInput) {
     originalUrl = product.offerUrl || product.productUrl;
     label ??= product.name;
   }
-  if (!originalUrl) throw invalid("URL_REQUIRED", "Pilih produk atau tempel link Shopee.", "url");
+  if (!originalUrl)
+    throw invalid(
+      "URL_REQUIRED",
+      "Pilih produk atau tempel link Shopee.",
+      "url",
+    );
   const client = shopeeClient(await loadShopeeCredentials(userId));
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = randomCode(7);
-    const subIds = ["sebar", input.platform, input.campaign ?? "", code].map(subId).filter(Boolean).slice(0, MAX_SUB_IDS);
+    const subIds = ["sebar", input.platform, input.campaign ?? "", code]
+      .map(subId)
+      .filter(Boolean)
+      .slice(0, MAX_SUB_IDS);
     let shortUrl: string;
     try {
       shortUrl = await client.generateShortLink(originalUrl, subIds);
@@ -124,16 +168,27 @@ export async function createLink(userId: string, input: CreateLinkInput) {
           campaign: input.campaign || null,
         })
         .returning({ id: affiliateLinks.id });
-      await recordAudit(userId, "link.created", "affiliate_link", link.id, { code, platform: input.platform });
+      await recordAudit(userId, "link.created", "affiliate_link", link.id, {
+        code,
+        platform: input.platform,
+      });
       return (await getLink(userId, link.id))!;
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
     }
   }
-  throw new ServiceError("conflict", "CODE_EXHAUSTED", "Tidak bisa membuat kode link. Coba lagi.");
+  throw new ServiceError(
+    "conflict",
+    "CODE_EXHAUSTED",
+    "Tidak bisa membuat kode link. Coba lagi.",
+  );
 }
 
-export async function updateLink(userId: string, id: string, input: { label?: string; isActive?: boolean }) {
+export async function updateLink(
+  userId: string,
+  id: string,
+  input: { label?: string; isActive?: boolean },
+) {
   const [row] = await db
     .update(affiliateLinks)
     .set(input)
@@ -142,7 +197,12 @@ export async function updateLink(userId: string, id: string, input: { label?: st
   if (!row) return null;
   codeCache.delete(row.code);
   if (input.isActive !== undefined)
-    await recordAudit(userId, input.isActive ? "link.activated" : "link.deactivated", "affiliate_link", id);
+    await recordAudit(
+      userId,
+      input.isActive ? "link.activated" : "link.deactivated",
+      "affiliate_link",
+      id,
+    );
   return getLink(userId, id);
 }
 
@@ -168,15 +228,26 @@ export async function linkStats(userId: string, id: string, days: number) {
   const link = await getLink(userId, id);
   if (!link) return null;
   const since = sql`now() - make_interval(days => ${days})`;
-  const where = and(eq(clickEvents.affiliateLinkId, id), eq(clickEvents.userId, userId), eq(clickEvents.isBot, false), sql`${clickEvents.createdAt} > ${since}`);
+  const where = and(
+    eq(clickEvents.affiliateLinkId, id),
+    eq(clickEvents.userId, userId),
+    eq(clickEvents.isBot, false),
+    sql`${clickEvents.createdAt} > ${since}`,
+  );
   const daily = await db
-    .select({ date: sql<string>`to_char(${clickEvents.createdAt} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`, clicks: sql<number>`count(*)::int` })
+    .select({
+      date: sql<string>`to_char(${clickEvents.createdAt} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`,
+      clicks: sql<number>`count(*)::int`,
+    })
     .from(clickEvents)
     .where(where)
     .groupBy(sql`1`)
     .orderBy(sql`1`);
   const bySource = await db
-    .select({ platform: clickEvents.platform, clicks: sql<number>`count(*)::int` })
+    .select({
+      platform: clickEvents.platform,
+      clicks: sql<number>`count(*)::int`,
+    })
     .from(clickEvents)
     .where(where)
     .groupBy(clickEvents.platform);
@@ -188,14 +259,29 @@ export async function linkStats(userId: string, id: string, days: number) {
   const [bots] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(clickEvents)
-    .where(and(eq(clickEvents.affiliateLinkId, id), eq(clickEvents.isBot, true), sql`${clickEvents.createdAt} > ${since}`));
+    .where(
+      and(
+        eq(clickEvents.affiliateLinkId, id),
+        eq(clickEvents.isBot, true),
+        sql`${clickEvents.createdAt} > ${since}`,
+      ),
+    );
   return { link, days, daily, bySource, byDevice, botClicks: bots.count };
 }
 
 // ---------- Public redirect ----------
 
-type CachedLink = { id: string; userId: string; shortUrl: string; isActive: boolean; platform: string };
-const codeCache = new Map<string, { value: CachedLink | null; expires: number }>();
+type CachedLink = {
+  id: string;
+  userId: string;
+  shortUrl: string;
+  isActive: boolean;
+  platform: string;
+};
+const codeCache = new Map<
+  string,
+  { value: CachedLink | null; expires: number }
+>();
 
 export async function getLinkByCode(code: string): Promise<CachedLink | null> {
   const cached = codeCache.get(code);
@@ -219,13 +305,25 @@ export async function getLinkByCode(code: string): Promise<CachedLink | null> {
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-externalagent|whatsapp|telegram|discord|curl|wget|python|httpclient|axios|node-fetch|headless|lighthouse/i;
 
-function detectSource(param: string | null, referer: string | null, userAgent: string, fallback: string): ClickSource {
-  if (param && (CLICK_SOURCES as readonly string[]).includes(param)) return param as ClickSource;
+function detectSource(
+  param: string | null,
+  referer: string | null,
+  userAgent: string,
+  fallback: string,
+): ClickSource {
+  if (param && (CLICK_SOURCES as readonly string[]).includes(param))
+    return param as ClickSource;
   const hint = `${referer ?? ""} ${userAgent}`.toLowerCase();
   if (/threads\.(net|com)|barcelona/.test(hint)) return "threads";
   if (/instagram/.test(hint)) return "instagram";
-  if (/facebook\.com|fban|fbav|fb_iab|m\.facebook|l\.facebook/.test(hint)) return "facebook";
-  if ((CLICK_SOURCES as readonly string[]).includes(fallback) && fallback !== "direct" && referer) return fallback as ClickSource;
+  if (/facebook\.com|fban|fbav|fb_iab|m\.facebook|l\.facebook/.test(hint))
+    return "facebook";
+  if (
+    (CLICK_SOURCES as readonly string[]).includes(fallback) &&
+    fallback !== "direct" &&
+    referer
+  )
+    return fallback as ClickSource;
   return referer ? (fallback === "bio" ? "bio" : "direct") : "direct";
 }
 
@@ -239,7 +337,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function recordClick(
   link: CachedLink,
-  meta: { source: string | null; contentId: string | null; referer: string | null; userAgent: string | null; ip: string | null },
+  meta: {
+    source: string | null;
+    contentId: string | null;
+    referer: string | null;
+    userAgent: string | null;
+    ip: string | null;
+  },
 ) {
   const userAgent = (meta.userAgent ?? "").slice(0, 400);
   let contentPostId: string | null = null;
@@ -247,7 +351,12 @@ export async function recordClick(
     const [post] = await db
       .select({ id: contentPosts.id })
       .from(contentPosts)
-      .where(and(eq(contentPosts.id, meta.contentId), eq(contentPosts.userId, link.userId)))
+      .where(
+        and(
+          eq(contentPosts.id, meta.contentId),
+          eq(contentPosts.userId, link.userId),
+        ),
+      )
       .limit(1);
     contentPostId = post?.id ?? null;
   }

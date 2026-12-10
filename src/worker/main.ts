@@ -15,7 +15,13 @@ const once = process.argv.includes("--once");
 const workerId = `${hostname()}-${process.pid}`;
 const IDLE_MS = 1000;
 const MEDIA_TYPES: JobType[] = ["render_video", "probe_media"];
-const OTHER_TYPES: JobType[] = ["publish_target", "engagement_send", "sync_analytics", "refresh_tokens", "release_engagement"];
+const OTHER_TYPES: JobType[] = [
+  "publish_target",
+  "engagement_send",
+  "sync_analytics",
+  "refresh_tokens",
+  "release_engagement",
+];
 
 let stopping = false;
 const log = (message: string) => console.log(`[worker] ${message}`);
@@ -28,10 +34,14 @@ async function main() {
 
   async function loop(name: string, types: JobType[]) {
     while (!stopping) {
-      const job = await jobs.claimNextJob(workerId, types).catch((error: unknown) => {
-        log(`${name}: queue unavailable (${error instanceof Error ? error.name : "UnknownError"})`);
-        return null;
-      });
+      const job = await jobs
+        .claimNextJob(workerId, types)
+        .catch((error: unknown) => {
+          log(
+            `${name}: queue unavailable (${error instanceof Error ? error.name : "UnknownError"})`,
+          );
+          return null;
+        });
       if (!job) {
         if (once) return;
         await sleep(IDLE_MS);
@@ -40,14 +50,21 @@ async function main() {
       const started = Date.now();
       try {
         const outcome = await runJob(job);
-        if (outcome.kind === "retry") await jobs.requeueJob(job.id, outcome.delayMs);
+        if (outcome.kind === "retry")
+          await jobs.requeueJob(job.id, outcome.delayMs);
         else await jobs.completeJob(job.id);
-        log(`${job.type} ${outcome.kind === "retry" ? `again in ${Math.round(outcome.delayMs / 1000)}s` : "done"} (${Date.now() - started} ms)`);
+        log(
+          `${job.type} ${outcome.kind === "retry" ? `again in ${Math.round(outcome.delayMs / 1000)}s` : "done"} (${Date.now() - started} ms)`,
+        );
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const message =
+          error instanceof Error ? error.message : "Unknown error";
         await jobs.failJob(job, message);
-        if (job.attempts >= job.maxAttempts) await onJobExhausted(job, message).catch(() => undefined);
-        log(`${job.type} failed (attempt ${job.attempts}/${job.maxAttempts}): ${message.slice(0, 160)}`);
+        if (job.attempts >= job.maxAttempts)
+          await onJobExhausted(job, message).catch(() => undefined);
+        log(
+          `${job.type} failed (attempt ${job.attempts}/${job.maxAttempts}): ${message.slice(0, 160)}`,
+        );
       }
     }
   }
@@ -56,11 +73,15 @@ async function main() {
     ? null
     : setInterval(() => {
         schedulerTick(log).catch((error: unknown) =>
-          log(`scheduler error: ${error instanceof Error ? error.message.slice(0, 160) : "unknown"}`),
+          log(
+            `scheduler error: ${error instanceof Error ? error.message.slice(0, 160) : "unknown"}`,
+          ),
         );
       }, 15_000);
 
-  log(`started (${process.env.INTEGRATIONS_MODE === "live" ? "live" : "mock"} mode${once ? ", once" : ""})`);
+  log(
+    `started (${process.env.INTEGRATIONS_MODE === "live" ? "live" : "mock"} mode${once ? ", once" : ""})`,
+  );
   await Promise.all([loop("main", OTHER_TYPES), loop("media", MEDIA_TYPES)]);
   if (scheduler) clearInterval(scheduler);
   log("stopped");
@@ -75,6 +96,9 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
   });
 
 main().catch((error: unknown) => {
-  console.error("[worker] fatal:", error instanceof Error ? error.message : error);
+  console.error(
+    "[worker] fatal:",
+    error instanceof Error ? error.message : error,
+  );
   process.exit(1);
 });

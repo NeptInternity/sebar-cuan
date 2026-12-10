@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 // PostgreSQL job queue for the worker and scheduler (PRD bagian 5).
@@ -11,7 +20,10 @@ export const jobs = pgTable(
     // Null only for system-wide jobs such as the token refresh sweep.
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     type: text("type").notNull(),
-    payload: jsonb("payload").$type<Record<string, unknown>>().default({}).notNull(),
+    payload: jsonb("payload")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
     status: text("status").default("queued").notNull(),
     runAt: timestamp("run_at", { withTimezone: true }).defaultNow().notNull(),
     attempts: integer("attempts").default(0).notNull(),
@@ -20,7 +32,9 @@ export const jobs = pgTable(
     lockedAt: timestamp("locked_at", { withTimezone: true }),
     lockedBy: text("locked_by"),
     lastError: text("last_error"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())

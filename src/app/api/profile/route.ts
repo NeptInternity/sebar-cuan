@@ -9,7 +9,11 @@ export function GET(request: Request) {
   return withApiSession(request, async (session) => {
     const profile = await getOrCreateProfile(session.user);
     return Response.json({
-      data: { ...profile, bioUrl: bioUrl(profile.username), email: session.user.email },
+      data: {
+        ...profile,
+        bioUrl: bioUrl(profile.username),
+        email: session.user.email,
+      },
     });
   });
 }

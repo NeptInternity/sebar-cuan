@@ -1,5 +1,9 @@
 import { ApiError, readJson, withApiSession } from "@/lib/api";
-import { deleteContent, getContent, updateContent } from "@/services/content.service";
+import {
+  deleteContent,
+  getContent,
+  updateContent,
+} from "@/services/content.service";
 import { idSchema } from "@/validators/common";
 import { updateContentSchema } from "@/validators/content";
 
@@ -10,7 +14,10 @@ const missing = () => new ApiError(404, "NOT_FOUND", "Konten tidak ditemukan.");
 
 export function GET(request: Request, context: Context) {
   return withApiSession(request, async (session) => {
-    const content = await getContent(session.user.id, idSchema.parse((await context.params).id));
+    const content = await getContent(
+      session.user.id,
+      idSchema.parse((await context.params).id),
+    );
     if (!content) throw missing();
     return Response.json({ data: content });
   });

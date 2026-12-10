@@ -1,5 +1,8 @@
 import { ApiError, readJson, withApiSession } from "@/lib/api";
-import { removeSavedProduct, updateSavedProduct } from "@/services/catalog.service";
+import {
+  removeSavedProduct,
+  updateSavedProduct,
+} from "@/services/catalog.service";
 import { updateSavedProductSchema } from "@/validators/catalog";
 import { idSchema } from "@/validators/common";
 
@@ -11,7 +14,8 @@ export function PATCH(request: Request, context: Context) {
     const id = idSchema.parse((await context.params).id);
     const input = updateSavedProductSchema.parse(await readJson(request));
     const item = await updateSavedProduct(session.user.id, id, input);
-    if (!item) throw new ApiError(404, "NOT_FOUND", "Produk tersimpan tidak ditemukan.");
+    if (!item)
+      throw new ApiError(404, "NOT_FOUND", "Produk tersimpan tidak ditemukan.");
     return Response.json({ data: item });
   });
 }

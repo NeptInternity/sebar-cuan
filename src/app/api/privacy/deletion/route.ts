@@ -11,8 +11,14 @@ export function POST(request: Request) {
     const response = Response.json({ data: result });
     // The account and its sessions are gone; drop the browser cookie as well.
     if (input.scope === "all")
-      for (const name of ["better-auth.session_token", "__Secure-better-auth.session_token"])
-        response.headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
+      for (const name of [
+        "better-auth.session_token",
+        "__Secure-better-auth.session_token",
+      ])
+        response.headers.append(
+          "Set-Cookie",
+          `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`,
+        );
     return response;
   });
 }

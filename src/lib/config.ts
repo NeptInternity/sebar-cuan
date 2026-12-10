@@ -12,7 +12,10 @@ export function integrationsMode(): IntegrationsMode {
 
 // The domain visitors see in /go links and /@username pages.
 export function publicBaseUrl() {
-  return (process.env.PUBLIC_BASE_URL || env.BETTER_AUTH_URL).replace(/\/+$/, "");
+  return (process.env.PUBLIC_BASE_URL || env.BETTER_AUTH_URL).replace(
+    /\/+$/,
+    "",
+  );
 }
 
 export function goUrl(code: string) {
@@ -43,9 +46,11 @@ export function metaConfig() {
 }
 
 export function appCredentials(platform: "instagram" | "facebook" | "threads") {
-  const prefix = { instagram: "INSTAGRAM", facebook: "META", threads: "THREADS" }[
-    platform
-  ];
+  const prefix = {
+    instagram: "INSTAGRAM",
+    facebook: "META",
+    threads: "THREADS",
+  }[platform];
   return {
     clientId: requireConfig(`${prefix}_APP_ID`),
     clientSecret: requireConfig(`${prefix}_APP_SECRET`),
@@ -70,9 +75,8 @@ export function aiConfig() {
   return {
     apiKey,
     model,
-    baseUrl: (process.env.AI_GATEWAY_BASE_URL || "https://ai-gateway.vercel.sh/v1").replace(
-      /\/+$/,
-      "",
-    ),
+    baseUrl: (
+      process.env.AI_GATEWAY_BASE_URL || "https://ai-gateway.vercel.sh/v1"
+    ).replace(/\/+$/, ""),
   };
 }

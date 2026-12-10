@@ -38,11 +38,19 @@ export async function getMedia(userId: string, id: string) {
   return row ?? null;
 }
 
-export async function listMedia(userId: string, input: { status?: string; limit: number }) {
+export async function listMedia(
+  userId: string,
+  input: { status?: string; limit: number },
+) {
   return db
     .select(mediaFields)
     .from(mediaAssets)
-    .where(and(eq(mediaAssets.userId, userId), input.status ? eq(mediaAssets.status, input.status) : undefined))
+    .where(
+      and(
+        eq(mediaAssets.userId, userId),
+        input.status ? eq(mediaAssets.status, input.status) : undefined,
+      ),
+    )
     .orderBy(desc(mediaAssets.createdAt))
     .limit(input.limit);
 }
@@ -62,7 +70,10 @@ export async function createUpload(userId: string, input: CreateUploadInput) {
     sizeBytes: input.sizeBytes,
     status: "uploading",
   });
-  return { media: await getMedia(userId, id), upload: createUploadUrl(key, input.mimeType, input.sizeBytes) };
+  return {
+    media: await getMedia(userId, id),
+    upload: createUploadUrl(key, input.mimeType, input.sizeBytes),
+  };
 }
 
 // Step 2: the browser finished uploading; the worker checks format, ratio and duration.
@@ -70,14 +81,25 @@ export async function completeUpload(userId: string, id: string) {
   const [row] = await db
     .update(mediaAssets)
     .set({ status: "processing", progress: 0, error: null })
-    .where(and(eq(mediaAssets.id, id), eq(mediaAssets.userId, userId), eq(mediaAssets.status, "uploading")))
+    .where(
+      and(
+        eq(mediaAssets.id, id),
+        eq(mediaAssets.userId, userId),
+        eq(mediaAssets.status, "uploading"),
+      ),
+    )
     .returning({ id: mediaAssets.id });
   if (!row) {
     const existing = await getMedia(userId, id);
     if (!existing) throw notFound("Video tidak ditemukan.");
     if (existing.status !== "uploading") return existing;
   }
-  await enqueueJob({ type: "probe_media", userId, payload: { mediaId: id }, dedupeKey: `media:${id}` });
+  await enqueueJob({
+    type: "probe_media",
+    userId,
+    payload: { mediaId: id },
+    dedupeKey: `media:${id}`,
+  });
   await recordAudit(userId, "media.uploaded", "media_asset", id);
   return getMedia(userId, id);
 }
@@ -93,7 +115,11 @@ export async function createRender(userId: string, input: CreateRenderInput) {
   if (!product) throw notFound("Produk tidak ditemukan di katalog kamu.");
   const allowed = new Set(product.imageUrls);
   if (input.imageUrls.some((url) => !allowed.has(url)))
-    throw invalid("IMAGE_NOT_ALLOWED", "Gunakan gambar dari produk yang dipilih.", "imageUrls");
+    throw invalid(
+      "IMAGE_NOT_ALLOWED",
+      "Gunakan gambar dari produk yang dipilih.",
+      "imageUrls",
+    );
   const settings = await getSettings(userId);
   const id = randomUUID();
   await db.insert(mediaAssets).values({
@@ -115,19 +141,35 @@ export async function createRender(userId: string, input: CreateRenderInput) {
       affiliateLabel: settings.caption.videoAffiliateLabel,
     },
   });
-  await enqueueJob({ type: "render_video", userId, payload: { mediaId: id }, dedupeKey: `media:${id}`, maxAttempts: 2 });
-  await recordAudit(userId, "media.render_requested", "media_asset", id, { durationSec: input.durationSec });
+  await enqueueJob({
+    type: "render_video",
+    userId,
+    payload: { mediaId: id },
+    dedupeKey: `media:${id}`,
+    maxAttempts: 2,
+  });
+  await recordAudit(userId, "media.render_requested", "media_asset", id, {
+    durationSec: input.durationSec,
+  });
   return getMedia(userId, id);
 }
 
 // ---------- Worker updates ----------
 
 export async function loadMediaForWorker(id: string) {
-  const [row] = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)).limit(1);
+  const [row] = await db
+    .select()
+    .from(mediaAssets)
+    .where(eq(mediaAssets.id, id))
+    .limit(1);
   return row ?? null;
 }
 
-export async function setMediaProgress(id: string, progress: number, status = "processing") {
+export async function setMediaProgress(
+  id: string,
+  progress: number,
+  status = "processing",
+) {
   await db
     .update(mediaAssets)
     .set({ progress: Math.max(0, Math.min(99, Math.round(progress))), status })
@@ -136,14 +178,29 @@ export async function setMediaProgress(id: string, progress: number, status = "p
 
 export async function markMediaReady(
   id: string,
-  info: { durationSec: number; width: number; height: number; sizeBytes: number; storageKey: string },
+  info: {
+    durationSec: number;
+    width: number;
+    height: number;
+    sizeBytes: number;
+    storageKey: string;
+  },
 ) {
   await db
     .update(mediaAssets)
-    .set({ ...info, status: "ready", progress: 100, error: null, publicUrl: publicUrlFor(info.storageKey) })
+    .set({
+      ...info,
+      status: "ready",
+      progress: 100,
+      error: null,
+      publicUrl: publicUrlFor(info.storageKey),
+    })
     .where(eq(mediaAssets.id, id));
 }
 
 export async function markMediaFailed(id: string, error: string) {
-  await db.update(mediaAssets).set({ status: "failed", error: error.slice(0, 500) }).where(eq(mediaAssets.id, id));
+  await db
+    .update(mediaAssets)
+    .set({ status: "failed", error: error.slice(0, 500) })
+    .where(eq(mediaAssets.id, id));
 }

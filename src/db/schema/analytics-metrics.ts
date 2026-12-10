@@ -1,4 +1,13 @@
-import { date, index, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  date,
+  index,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 // Insights pulled from platforms, e.g. views of one post target per day.
@@ -13,9 +22,15 @@ export const analyticsMetrics = pgTable(
     entityId: uuid("entity_id").notNull(),
     platform: text("platform").notNull(),
     metricName: text("metric_name").notNull(),
-    metricValue: numeric("metric_value", { precision: 16, scale: 2, mode: "number" }).notNull(),
+    metricValue: numeric("metric_value", {
+      precision: 16,
+      scale: 2,
+      mode: "number",
+    }).notNull(),
     periodDate: date("period_date").notNull(),
-    fetchedAt: timestamp("fetched_at", { withTimezone: true }).defaultNow().notNull(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     index("analytics_metrics_period_idx").on(table.periodDate),

@@ -8,7 +8,10 @@ export function GET(request: Request) {
   return withApiSession(request, async (session) => {
     const input = parseQuery(notificationsSchema, request);
     return Response.json(
-      await listNotifications(session.user.id, { limit: input.limit, unreadOnly: input.unread === "1" }),
+      await listNotifications(session.user.id, {
+        limit: input.limit,
+        unreadOnly: input.unread === "1",
+      }),
     );
   });
 }

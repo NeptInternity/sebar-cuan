@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Pengaturan" };
 
 export default async function Page() {
   const { user } = await requireSession();
-  const [profile, settings] = await Promise.all([getOrCreateProfile(user), getSettings(user.id)]);
+  const [profile, settings] = await Promise.all([
+    getOrCreateProfile(user),
+    getSettings(user.id),
+  ]);
   return (
     <PengaturanPrototype
       profile={profile}

@@ -1,4 +1,11 @@
-import { index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { engagementRules } from "./engagement-rules";
 import { user } from "./user";
 
@@ -12,7 +19,9 @@ export const engagementTasks = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    ruleId: uuid("rule_id").references(() => engagementRules.id, { onDelete: "set null" }),
+    ruleId: uuid("rule_id").references(() => engagementRules.id, {
+      onDelete: "set null",
+    }),
     direction: text("direction").notNull(),
     platform: text("platform").notNull(),
     sourceType: text("source_type").notNull(),
@@ -29,7 +38,9 @@ export const engagementTasks = pgTable(
     error: text("error"),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     sentAt: timestamp("sent_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     // Meta retries webhooks; the same comment must never be answered twice.
@@ -39,6 +50,9 @@ export const engagementTasks = pgTable(
       table.direction,
       table.sourceId,
     ),
-    index("engagement_tasks_user_created_idx").on(table.userId, table.createdAt.desc()),
+    index("engagement_tasks_user_created_idx").on(
+      table.userId,
+      table.createdAt.desc(),
+    ),
   ],
 );

@@ -9,6 +9,8 @@ export const dataDeletionRequests = pgTable("data_deletion_requests", {
   source: text("source").notNull(),
   scope: text("scope").notNull(),
   status: text("status").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });

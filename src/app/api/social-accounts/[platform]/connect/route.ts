@@ -11,6 +11,8 @@ export function POST(request: Request, context: Context) {
     throttle(`connect:${session.user.id}`, 10, 60_000);
     const platform = platformParamSchema.parse((await context.params).platform);
     const profile = await getOrCreateProfile(session.user);
-    return Response.json({ data: await startConnect(session.user.id, platform, profile.username) });
+    return Response.json({
+      data: await startConnect(session.user.id, platform, profile.username),
+    });
   });
 }

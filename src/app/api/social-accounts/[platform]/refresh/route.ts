@@ -9,6 +9,8 @@ export function POST(request: Request, context: Context) {
   return withApiSession(request, async (session) => {
     throttle(`refresh:${session.user.id}`, 10, 60_000);
     const platform = platformParamSchema.parse((await context.params).platform);
-    return Response.json({ data: await refreshAccount(session.user.id, platform) });
+    return Response.json({
+      data: await refreshAccount(session.user.id, platform),
+    });
   });
 }

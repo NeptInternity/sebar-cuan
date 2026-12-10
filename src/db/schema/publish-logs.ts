@@ -1,4 +1,12 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { postTargets } from "./post-targets";
 import { user } from "./user";
 
@@ -16,9 +24,22 @@ export const publishLogs = pgTable(
     attempt: integer("attempt").notNull(),
     status: text("status").notNull(),
     httpStatus: integer("http_status"),
-    requestSummary: jsonb("request_summary").$type<Record<string, unknown>>().default({}).notNull(),
-    responseSummary: jsonb("response_summary").$type<Record<string, unknown>>().default({}).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    requestSummary: jsonb("request_summary")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
+    responseSummary: jsonb("response_summary")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
-  (table) => [index("publish_logs_user_created_idx").on(table.userId, table.createdAt.desc())],
+  (table) => [
+    index("publish_logs_user_created_idx").on(
+      table.userId,
+      table.createdAt.desc(),
+    ),
+  ],
 );

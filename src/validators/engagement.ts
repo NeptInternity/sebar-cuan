@@ -23,7 +23,12 @@ const ruleShape = {
   keywords,
   replyTemplates: templates,
   sendPrivateReply: z.boolean().default(false),
-  dailyLimit: z.number().int().min(1).max(ENGAGEMENT_CAPS.commentReply).default(50),
+  dailyLimit: z
+    .number()
+    .int()
+    .min(1)
+    .max(ENGAGEMENT_CAPS.commentReply)
+    .default(50),
   postScope: z.enum(["all", "single"]).default("all"),
   postTargetId: z.uuid().nullable().optional(),
   isActive: z.boolean().default(true),
@@ -36,10 +41,15 @@ export const createRuleSchema = z
     message: "Pilih postingan untuk aturan khusus satu post.",
     path: ["postTargetId"],
   })
-  .refine((rule) => rule.mode === "inbound" || rule.platforms.every((platform) => platform === "threads"), {
-    message: "Outbound hanya tersedia untuk Threads.",
-    path: ["platforms"],
-  });
+  .refine(
+    (rule) =>
+      rule.mode === "inbound" ||
+      rule.platforms.every((platform) => platform === "threads"),
+    {
+      message: "Outbound hanya tersedia untuk Threads.",
+      path: ["platforms"],
+    },
+  );
 
 export const updateRuleSchema = z
   .object({
@@ -48,7 +58,12 @@ export const updateRuleSchema = z
     keywords: keywords.optional(),
     replyTemplates: templates.optional(),
     sendPrivateReply: z.boolean().optional(),
-    dailyLimit: z.number().int().min(1).max(ENGAGEMENT_CAPS.commentReply).optional(),
+    dailyLimit: z
+      .number()
+      .int()
+      .min(1)
+      .max(ENGAGEMENT_CAPS.commentReply)
+      .optional(),
     postScope: z.enum(["all", "single"]).optional(),
     postTargetId: z.uuid().nullable().optional(),
     isActive: z.boolean().optional(),
@@ -56,7 +71,15 @@ export const updateRuleSchema = z
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Isi minimal satu kolom.");
 
-export const TASK_STATUSES = ["queued", "waiting_limit", "awaiting_approval", "sent", "failed", "skipped", "rejected"] as const;
+export const TASK_STATUSES = [
+  "queued",
+  "waiting_limit",
+  "awaiting_approval",
+  "sent",
+  "failed",
+  "skipped",
+  "rejected",
+] as const;
 
 export const listTasksSchema = z
   .object({

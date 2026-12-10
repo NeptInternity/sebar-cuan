@@ -12,7 +12,13 @@ const PALETTE = [
   ["#F4EFD9", "#9A7B16"],
 ];
 const escape = (text: string) =>
-  text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+  text.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        char
+      ]!,
+  );
 
 function wrap(text: string, width: number) {
   const lines: string[] = [];
@@ -33,9 +39,13 @@ export async function GET(_request: Request, context: Context) {
   const product = match ? mockCatalog()[Number(match[1]) - 1] : undefined;
   if (!match || !product) return new Response("Not found", { status: 404 });
   const variant = Number(match[2]);
-  const [background, accent] = PALETTE[(Number(match[1]) + variant) % PALETTE.length];
+  const [background, accent] =
+    PALETTE[(Number(match[1]) + variant) % PALETTE.length];
   const lines = wrap(product.name, 22)
-    .map((line, index) => `<text x="80" y="${640 + index * 72}" font-size="58" font-weight="700" fill="#1F1D1A">${escape(line)}</text>`)
+    .map(
+      (line, index) =>
+        `<text x="80" y="${640 + index * 72}" font-size="58" font-weight="700" fill="#1F1D1A">${escape(line)}</text>`,
+    )
     .join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
 <rect width="1080" height="1080" fill="${background}"/>
@@ -46,6 +56,9 @@ ${lines}
 <text x="80" y="980" font-size="34" fill="#4A4640">Foto contoh ${variant}/6 · mode uji</text>
 </svg>`;
   return new Response(svg, {
-    headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" },
+    headers: {
+      "Content-Type": "image/svg+xml",
+      "Cache-Control": "public, max-age=86400",
+    },
   });
 }

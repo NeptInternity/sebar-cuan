@@ -8,7 +8,10 @@ type Context = { params: Promise<{ id: string }> };
 
 export function GET(request: Request, context: Context) {
   return withApiSession(request, async (session) => {
-    const link = await getLink(session.user.id, idSchema.parse((await context.params).id));
+    const link = await getLink(
+      session.user.id,
+      idSchema.parse((await context.params).id),
+    );
     if (!link) throw new ApiError(404, "NOT_FOUND", "Link tidak ditemukan.");
     return Response.json({ data: link });
   });

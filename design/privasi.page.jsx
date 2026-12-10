@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 export const css = `
 .pv-root { --pv-bg:#e9e9e6; --pv-card:#fff; --pv-panel:#f4f4f1; --pv-line:#e4e4df; --pv-ink:#151515; --pv-ink-hover:#2c2c2c; --pv-on-dark:#fff; --pv-muted:#5f5f5a; --pv-orange:#cc4519; --pv-green:#11703a; --pv-green-bg:#e3f4e8; --pv-red:#b8321a;
@@ -45,85 +45,204 @@ textarea.pv-input { min-height:80px; padding:10px 12px; resize:vertical; }
 .pv-done code { color:var(--pv-ink); font-weight:600; }
 @media (max-width: 1180px) { .pv-layout { grid-template-columns:minmax(0,1fr) 340px; } .pv-toc { display:none; } }
 @media (max-width: 860px) { .pv-layout { grid-template-columns:minmax(0,1fr); } .pv-card { position:static; } .pv-table { display:block; overflow-x:auto; } }
-`
+`;
 
 const DATA = [
-  ['Akun', 'Email, nama tampilan, username link-in-bio, zona waktu', 'Selama akun aktif'],
-  ['Token platform', 'Access token Instagram, Facebook Page, Threads (terenkripsi)', 'Sampai akun diputus atau dihapus'],
-  ['Kredensial Shopee', 'AppID dan Secret (Secret terenkripsi, tidak pernah ditampilkan ulang)', 'Sampai diganti atau dihapus'],
-  ['Konten', 'Video, caption, jadwal, status publikasi', 'Selama akun aktif'],
-  ['Klik link', 'Waktu, kode link, subId, negara perkiraan, hash IP', '13 bulan'],
-  ['Log', 'Publish log, audit log, engagement log', '12 bulan'],
-]
+  [
+    "Akun",
+    "Email, nama tampilan, username link-in-bio, zona waktu",
+    "Selama akun aktif",
+  ],
+  [
+    "Token platform",
+    "Access token Instagram, Facebook Page, Threads (terenkripsi)",
+    "Sampai akun diputus atau dihapus",
+  ],
+  [
+    "Kredensial Shopee",
+    "AppID dan Secret (Secret terenkripsi, tidak pernah ditampilkan ulang)",
+    "Sampai diganti atau dihapus",
+  ],
+  ["Konten", "Video, caption, jadwal, status publikasi", "Selama akun aktif"],
+  [
+    "Klik link",
+    "Waktu, kode link, subId, negara perkiraan, hash IP",
+    "13 bulan",
+  ],
+  ["Log", "Publish log, audit log, engagement log", "12 bulan"],
+];
 
 export default function Page() {
-  const [email, setEmail] = useState('')
-  const [scope, setScope] = useState('Semua data dan akun')
-  const [confirm, setConfirm] = useState(false)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [ticket, setTicket] = useState('')
+  const [email, setEmail] = useState("");
+  const [scope, setScope] = useState("Semua data dan akun");
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ticket, setTicket] = useState("");
 
-  const submit = event => {
-    event.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Masukkan email yang terdaftar.'); return }
-    if (!confirm) { setError('Centang konfirmasi untuk melanjutkan.'); return }
-    setError(''); setBusy(true)
-    setTimeout(() => { setBusy(false); setTicket('DEL-2026-1210-0417') }, 800)
-  }
+  const submit = (event) => {
+    event.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Masukkan email yang terdaftar.");
+      return;
+    }
+    if (!confirm) {
+      setError("Centang konfirmasi untuk melanjutkan.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    setTimeout(() => {
+      setBusy(false);
+      setTicket("DEL-2026-1210-0417");
+    }, 800);
+  };
 
   return (
     <div className="pv-root" data-node-id="privasi.page">
       <div className="pv-frame">
         <header className="pv-top">
-          <a className="pv-brand" href="#/beranda"><span className="pv-mark" aria-hidden="true">S</span>Sebar Cuan</a>
-          <a className="pv-btn pv-btn--light" href="#/masuk">Masuk</a>
+          <a className="pv-brand" href="#/beranda">
+            <span className="pv-mark" aria-hidden="true">
+              S
+            </span>
+            Sebar Cuan
+          </a>
+          <a className="pv-btn pv-btn--light" href="#/masuk">
+            Masuk
+          </a>
         </header>
 
         <div className="pv-head">
           <h1>Kebijakan privasi & penghapusan data</h1>
-          <p>Berlaku sejak 1 Desember 2026. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, berapa lama, dan cara menghapusnya. Sebar Cuan tidak berafiliasi dengan Shopee maupun Meta.</p>
+          <p>
+            Berlaku sejak 1 Desember 2026. Halaman ini menjelaskan data apa yang
+            kami simpan, untuk apa, berapa lama, dan cara menghapusnya. Sebar
+            Cuan tidak berafiliasi dengan Shopee maupun Meta.
+          </p>
         </div>
 
         <div className="pv-layout">
           <nav className="pv-toc" aria-label="Isi kebijakan">
-            {[['pv-data', 'Data yang disimpan'], ['pv-guna', 'Penggunaan data'], ['pv-bagi', 'Pihak ketiga'], ['pv-aman', 'Keamanan'], ['pv-hak', 'Hak kamu'], ['pv-hapus', 'Penghapusan data']].map(([id, label]) => (
-              <a key={id} href={`#${id}`} onClick={event => { event.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{label}</a>
+            {[
+              ["pv-data", "Data yang disimpan"],
+              ["pv-guna", "Penggunaan data"],
+              ["pv-bagi", "Pihak ketiga"],
+              ["pv-aman", "Keamanan"],
+              ["pv-hak", "Hak kamu"],
+              ["pv-hapus", "Penghapusan data"],
+            ].map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  document
+                    .getElementById(id)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                {label}
+              </a>
             ))}
           </nav>
 
           <article className="pv-doc">
-            <section id="pv-data" className="pv-sec" aria-labelledby="pv-data-t">
+            <section
+              id="pv-data"
+              className="pv-sec"
+              aria-labelledby="pv-data-t"
+            >
               <h2 id="pv-data-t">Data yang disimpan</h2>
               <table className="pv-table">
-                <thead><tr><th scope="col">Jenis</th><th scope="col">Isi</th><th scope="col">Retensi</th></tr></thead>
-                <tbody>{DATA.map(([a, b, c]) => <tr key={a}><td style={{ fontWeight: 500 }}>{a}</td><td>{b}</td><td style={{ whiteSpace: 'nowrap' }}>{c}</td></tr>)}</tbody>
+                <thead>
+                  <tr>
+                    <th scope="col">Jenis</th>
+                    <th scope="col">Isi</th>
+                    <th scope="col">Retensi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DATA.map(([a, b, c]) => (
+                    <tr key={a}>
+                      <td style={{ fontWeight: 500 }}>{a}</td>
+                      <td>{b}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>{c}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </section>
-            <section id="pv-guna" className="pv-sec" aria-labelledby="pv-guna-t">
+            <section
+              id="pv-guna"
+              className="pv-sec"
+              aria-labelledby="pv-guna-t"
+            >
               <h2 id="pv-guna-t">Penggunaan data</h2>
               <ul>
-                <li>Mempublikasikan dan menjadwalkan konten ke akun yang kamu hubungkan sendiri.</li>
-                <li>Membalas komentar di postingan milikmu sesuai aturan yang kamu buat.</li>
-                <li>Menghitung klik, dan mencocokkan order serta komisi dari laporan Shopee melalui subId.</li>
+                <li>
+                  Mempublikasikan dan menjadwalkan konten ke akun yang kamu
+                  hubungkan sendiri.
+                </li>
+                <li>
+                  Membalas komentar di postingan milikmu sesuai aturan yang kamu
+                  buat.
+                </li>
+                <li>
+                  Menghitung klik, dan mencocokkan order serta komisi dari
+                  laporan Shopee melalui subId.
+                </li>
               </ul>
-              <p>Kami tidak menjual data dan tidak memakai data komentar pengikutmu untuk iklan.</p>
+              <p>
+                Kami tidak menjual data dan tidak memakai data komentar
+                pengikutmu untuk iklan.
+              </p>
             </section>
-            <section id="pv-bagi" className="pv-sec" aria-labelledby="pv-bagi-t">
+            <section
+              id="pv-bagi"
+              className="pv-sec"
+              aria-labelledby="pv-bagi-t"
+            >
               <h2 id="pv-bagi-t">Pihak ketiga</h2>
-              <p>Data dikirim hanya ke API resmi yang diperlukan: Meta Graph API (Instagram & Facebook), Threads API, dan Shopee Affiliate Open API, serta penyedia penyimpanan dan pemrosesan video kami.</p>
+              <p>
+                Data dikirim hanya ke API resmi yang diperlukan: Meta Graph API
+                (Instagram & Facebook), Threads API, dan Shopee Affiliate Open
+                API, serta penyedia penyimpanan dan pemrosesan video kami.
+              </p>
             </section>
-            <section id="pv-aman" className="pv-sec" aria-labelledby="pv-aman-t">
+            <section
+              id="pv-aman"
+              className="pv-sec"
+              aria-labelledby="pv-aman-t"
+            >
               <h2 id="pv-aman-t">Keamanan</h2>
-              <p>Token dan secret dienkripsi saat disimpan, IP pengunjung disimpan sebagai hash, dan setiap webhook diverifikasi dengan signature.</p>
+              <p>
+                Token dan secret dienkripsi saat disimpan, IP pengunjung
+                disimpan sebagai hash, dan setiap webhook diverifikasi dengan
+                signature.
+              </p>
             </section>
             <section id="pv-hak" className="pv-sec" aria-labelledby="pv-hak-t">
               <h2 id="pv-hak-t">Hak kamu</h2>
-              <p>Kamu bisa mengekspor data dari menu Pengaturan, memutus akun platform kapan saja, dan meminta penghapusan seluruh data lewat formulir di halaman ini.</p>
+              <p>
+                Kamu bisa mengekspor data dari menu Pengaturan, memutus akun
+                platform kapan saja, dan meminta penghapusan seluruh data lewat
+                formulir di halaman ini.
+              </p>
             </section>
-            <section id="pv-hapus" className="pv-sec" aria-labelledby="pv-hapus-t">
+            <section
+              id="pv-hapus"
+              className="pv-sec"
+              aria-labelledby="pv-hapus-t"
+            >
               <h2 id="pv-hapus-t">Penghapusan data</h2>
-              <p>Setelah permintaan diverifikasi lewat email, token platform langsung dicabut, jadwal dibatalkan, dan seluruh data dihapus paling lambat 30 hari. Permintaan penghapusan dari Meta (data deletion callback) diproses dengan alur yang sama dan mendapat kode status yang bisa dicek.</p>
+              <p>
+                Setelah permintaan diverifikasi lewat email, token platform
+                langsung dicabut, jadwal dibatalkan, dan seluruh data dihapus
+                paling lambat 30 hari. Permintaan penghapusan dari Meta (data
+                deletion callback) diproses dengan alur yang sama dan mendapat
+                kode status yang bisa dicek.
+              </p>
             </section>
           </article>
 
@@ -131,31 +250,94 @@ export default function Page() {
             <h2 id="pv-form-t">Ajukan penghapusan data</h2>
             {ticket ? (
               <div className="pv-done" role="status">
-                Permintaan diterima. Konfirmasi dikirim ke <strong>{email}</strong>.<br />Kode status: <code>{ticket}</code>
-                <button type="button" className="pv-btn pv-btn--light" style={{ width: '100%', marginTop: '12px' }} onClick={() => { setTicket(''); setConfirm(false) }}>Ajukan permintaan lain</button>
+                Permintaan diterima. Konfirmasi dikirim ke{" "}
+                <strong>{email}</strong>.<br />
+                Kode status: <code>{ticket}</code>
+                <button
+                  type="button"
+                  className="pv-btn pv-btn--light"
+                  style={{ width: "100%", marginTop: "12px" }}
+                  onClick={() => {
+                    setTicket("");
+                    setConfirm(false);
+                  }}
+                >
+                  Ajukan permintaan lain
+                </button>
               </div>
             ) : (
-              <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <label className="pv-field">Email akun
-                  <input className="pv-input" type="email" autoComplete="email" value={email} aria-invalid={error.includes('email') ? 'true' : 'false'} aria-describedby="pv-err" onChange={event => setEmail(event.target.value)} />
+              <form
+                onSubmit={submit}
+                noValidate
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "14px",
+                }}
+              >
+                <label className="pv-field">
+                  Email akun
+                  <input
+                    className="pv-input"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    aria-invalid={error.includes("email") ? "true" : "false"}
+                    aria-describedby="pv-err"
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
                 </label>
-                <label className="pv-field">Yang dihapus
-                  <select className="pv-input" value={scope} onChange={event => setScope(event.target.value)}>
-                    {['Semua data dan akun', 'Hanya data klik dan log', 'Hanya token platform'].map(o => <option key={o}>{o}</option>)}
+                <label className="pv-field">
+                  Yang dihapus
+                  <select
+                    className="pv-input"
+                    value={scope}
+                    onChange={(event) => setScope(event.target.value)}
+                  >
+                    {[
+                      "Semua data dan akun",
+                      "Hanya data klik dan log",
+                      "Hanya token platform",
+                    ].map((o) => (
+                      <option key={o}>{o}</option>
+                    ))}
                   </select>
                 </label>
-                <label className="pv-field">Alasan <span className="pv-hint">(opsional)</span>
+                <label className="pv-field">
+                  Alasan <span className="pv-hint">(opsional)</span>
                   <textarea className="pv-input"></textarea>
                 </label>
-                <label className="pv-check"><input type="checkbox" checked={confirm} onChange={event => setConfirm(event.target.checked)} /><span>Saya paham penghapusan {scope === 'Semua data dan akun' ? 'akun dan seluruh data' : scope.toLowerCase()} tidak bisa dibatalkan setelah dikonfirmasi lewat email.</span></label>
-                {error ? <p id="pv-err" className="pv-error" role="alert">{error}</p> : null}
-                <button type="submit" className="pv-btn" disabled={busy}>{busy ? 'Mengirim…' : 'Kirim permintaan'}</button>
-                <p className="pv-hint">Kami tidak menghapus apa pun sebelum kamu mengonfirmasi lewat link di email.</p>
+                <label className="pv-check">
+                  <input
+                    type="checkbox"
+                    checked={confirm}
+                    onChange={(event) => setConfirm(event.target.checked)}
+                  />
+                  <span>
+                    Saya paham penghapusan{" "}
+                    {scope === "Semua data dan akun"
+                      ? "akun dan seluruh data"
+                      : scope.toLowerCase()}{" "}
+                    tidak bisa dibatalkan setelah dikonfirmasi lewat email.
+                  </span>
+                </label>
+                {error ? (
+                  <p id="pv-err" className="pv-error" role="alert">
+                    {error}
+                  </p>
+                ) : null}
+                <button type="submit" className="pv-btn" disabled={busy}>
+                  {busy ? "Mengirim…" : "Kirim permintaan"}
+                </button>
+                <p className="pv-hint">
+                  Kami tidak menghapus apa pun sebelum kamu mengonfirmasi lewat
+                  link di email.
+                </p>
               </form>
             )}
           </aside>
         </div>
       </div>
     </div>
-  )
+  );
 }

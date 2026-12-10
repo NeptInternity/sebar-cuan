@@ -9,7 +9,11 @@ export const runtime = "nodejs";
 
 // Public page. A ?status=DEL-… link (from the deletion reply or Meta's
 // callback) shows that ticket's state without signing in.
-export default async function PrivasiPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function PrivasiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   const [session, { status }] = await Promise.all([getSession(), searchParams]);
   const ticket = ticketSchema.safeParse(status);
   const found = ticket.success ? await deletionStatus(ticket.data) : null;

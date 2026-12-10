@@ -36,7 +36,10 @@ export async function notify(
   await executor.insert(notifications).values({ userId, type, title, message });
 }
 
-export async function listNotifications(userId: string, { limit, unreadOnly }: { limit: number; unreadOnly: boolean }) {
+export async function listNotifications(
+  userId: string,
+  { limit, unreadOnly }: { limit: number; unreadOnly: boolean },
+) {
   const rows = await db
     .select({
       id: notifications.id,
@@ -47,13 +50,20 @@ export async function listNotifications(userId: string, { limit, unreadOnly }: {
       createdAt: notifications.createdAt,
     })
     .from(notifications)
-    .where(and(eq(notifications.userId, userId), unreadOnly ? eq(notifications.isRead, false) : undefined))
+    .where(
+      and(
+        eq(notifications.userId, userId),
+        unreadOnly ? eq(notifications.isRead, false) : undefined,
+      ),
+    )
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
   const [{ unread }] = await db
     .select({ unread: sql<number>`count(*)::int` })
     .from(notifications)
-    .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    .where(
+      and(eq(notifications.userId, userId), eq(notifications.isRead, false)),
+    );
   return { data: rows, meta: { unread } };
 }
 
@@ -73,7 +83,12 @@ export async function markNotificationsRead(userId: string, ids?: string[]) {
 
 export async function listAuditLogs(
   userId: string,
-  { q, days, limit, offset }: { q?: string; days: number; limit: number; offset: number },
+  {
+    q,
+    days,
+    limit,
+    offset,
+  }: { q?: string; days: number; limit: number; offset: number },
 ) {
   const pattern = q ? `%${q}%` : null;
   const rows = await db
@@ -106,7 +121,12 @@ export async function listAuditLogs(
     .limit(limit + 1)
     .offset(offset);
   return {
-    data: rows.slice(0, limit).map((row) => ({ ...row, ipHash: row.ipHash ? `${row.ipHash.slice(0, 4)}…${row.ipHash.slice(-3)}` : null })),
+    data: rows.slice(0, limit).map((row) => ({
+      ...row,
+      ipHash: row.ipHash
+        ? `${row.ipHash.slice(0, 4)}…${row.ipHash.slice(-3)}`
+        : null,
+    })),
     meta: { limit, offset, hasMore: rows.length > limit },
   };
 }

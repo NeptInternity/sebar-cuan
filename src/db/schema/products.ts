@@ -21,9 +21,19 @@ export const products = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     externalProductId: text("external_product_id").notNull(),
     name: text("name").notNull(),
-    price: numeric("price", { precision: 14, scale: 2, mode: "number" }).notNull(),
-    rating: numeric("rating", { precision: 3, scale: 2, mode: "number" }).default(0).notNull(),
-    commissionRate: numeric("commission_rate", { precision: 6, scale: 3, mode: "number" })
+    price: numeric("price", {
+      precision: 14,
+      scale: 2,
+      mode: "number",
+    }).notNull(),
+    rating: numeric("rating", { precision: 3, scale: 2, mode: "number" })
+      .default(0)
+      .notNull(),
+    commissionRate: numeric("commission_rate", {
+      precision: 6,
+      scale: 3,
+      mode: "number",
+    })
       .default(0)
       .notNull(),
     imageUrls: jsonb("image_urls").$type<string[]>().default([]).notNull(),
@@ -32,10 +42,15 @@ export const products = pgTable(
     salesCount: integer("sales_count").default(0).notNull(),
     productUrl: text("product_url").notNull(),
     offerUrl: text("offer_url"),
-    cachedAt: timestamp("cached_at", { withTimezone: true }).defaultNow().notNull(),
+    cachedAt: timestamp("cached_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
-    uniqueIndex("products_user_external_idx").on(table.userId, table.externalProductId),
+    uniqueIndex("products_user_external_idx").on(
+      table.userId,
+      table.externalProductId,
+    ),
     index("products_user_cached_idx").on(table.userId, table.cachedAt),
   ],
 );

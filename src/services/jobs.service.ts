@@ -61,7 +61,12 @@ export async function claimNextJob(workerId: string, types?: JobType[]) {
     if (!next) return null;
     const [job] = await tx
       .update(jobs)
-      .set({ status: "running", lockedAt: new Date(), lockedBy: workerId, attempts: sql`${jobs.attempts} + 1` })
+      .set({
+        status: "running",
+        lockedAt: new Date(),
+        lockedBy: workerId,
+        attempts: sql`${jobs.attempts} + 1`,
+      })
       .where(eq(jobs.id, next.id))
       .returning();
     return job;
@@ -69,7 +74,10 @@ export async function claimNextJob(workerId: string, types?: JobType[]) {
 }
 
 export async function completeJob(id: string) {
-  await db.update(jobs).set({ status: "done", lockedAt: null, lastError: null }).where(eq(jobs.id, id));
+  await db
+    .update(jobs)
+    .set({ status: "done", lockedAt: null, lastError: null })
+    .where(eq(jobs.id, id));
 }
 
 // Put a job back without counting it as a failure (e.g. a container still processing).
@@ -92,7 +100,9 @@ export async function failJob(job: Job, error: string) {
     .update(jobs)
     .set({
       status: exhausted ? "failed" : "queued",
-      runAt: new Date(Date.now() + Math.min(2 ** job.attempts * 15_000, 30 * 60_000)),
+      runAt: new Date(
+        Date.now() + Math.min(2 ** job.attempts * 15_000, 30 * 60_000),
+      ),
       lockedAt: null,
       lockedBy: null,
       lastError: error.slice(0, 500),
@@ -107,7 +117,11 @@ export async function cancelJobs(dedupeKey: string, executor: Executor = db) {
     .where(and(eq(jobs.dedupeKey, dedupeKey), eq(jobs.status, "queued")));
 }
 
-export async function rescheduleJob(dedupeKey: string, runAt: Date, executor: Executor = db) {
+export async function rescheduleJob(
+  dedupeKey: string,
+  runAt: Date,
+  executor: Executor = db,
+) {
   await executor
     .update(jobs)
     .set({ runAt })
@@ -119,7 +133,12 @@ export async function recoverStaleJobs() {
   const rows = await db
     .update(jobs)
     .set({ status: "queued", lockedAt: null, lockedBy: null })
-    .where(and(eq(jobs.status, "running"), lte(jobs.lockedAt, sql`now() - interval '15 minutes'`)))
+    .where(
+      and(
+        eq(jobs.status, "running"),
+        lte(jobs.lockedAt, sql`now() - interval '15 minutes'`),
+      ),
+    )
     .returning({ id: jobs.id });
   return rows.length;
 }

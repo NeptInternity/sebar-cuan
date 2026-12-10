@@ -2,16 +2,26 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { engagementTasks, postTargets } from "@/db/schema";
 import { refreshExpiringTokens } from "@/services/accounts.service";
-import { enqueueSyncForAllUsers, syncAnalytics } from "@/services/analytics.service";
+import {
+  enqueueSyncForAllUsers,
+  syncAnalytics,
+} from "@/services/analytics.service";
 import { recomputeContentStatus } from "@/services/content.service";
-import { releaseWaitingTasks, sendEngagementTask } from "@/services/engagement.service";
+import {
+  releaseWaitingTasks,
+  sendEngagementTask,
+} from "@/services/engagement.service";
 import { recoverStaleJobs, type Job } from "@/services/jobs.service";
 import { markMediaFailed } from "@/services/media.service";
-import { processPublishTarget, type JobOutcome } from "@/services/publish.service";
+import {
+  processPublishTarget,
+  type JobOutcome,
+} from "@/services/publish.service";
 import { probeMedia, renderVideo } from "./media";
 
 const DONE: JobOutcome = { kind: "done" };
-const id = (job: Job, key: string) => String((job.payload as Record<string, unknown>)[key] ?? "");
+const id = (job: Job, key: string) =>
+  String((job.payload as Record<string, unknown>)[key] ?? "");
 
 export async function runJob(job: Job): Promise<JobOutcome> {
   switch (job.type) {
@@ -46,7 +56,11 @@ export async function onJobExhausted(job: Job, message: string) {
     const targetId = id(job, "targetId");
     const [target] = await db
       .update(postTargets)
-      .set({ status: "failed", lastError: message.slice(0, 500), containerId: null })
+      .set({
+        status: "failed",
+        lastError: message.slice(0, 500),
+        containerId: null,
+      })
       .where(eq(postTargets.id, targetId))
       .returning({ contentPostId: postTargets.contentPostId });
     if (target) await recomputeContentStatus(target.contentPostId);
@@ -56,7 +70,8 @@ export async function onJobExhausted(job: Job, message: string) {
       .update(engagementTasks)
       .set({ status: "failed", error: message.slice(0, 500) })
       .where(eq(engagementTasks.id, id(job, "taskId")));
-  if (job.type === "render_video" || job.type === "probe_media") await markMediaFailed(id(job, "mediaId"), message);
+  if (job.type === "render_video" || job.type === "probe_media")
+    await markMediaFailed(id(job, "mediaId"), message);
 }
 
 // Periodic maintenance. Every task is idempotent, so two workers running it

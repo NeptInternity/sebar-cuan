@@ -153,31 +153,31 @@ textarea.sc-input { min-height:110px; resize:vertical; line-height:1.5; }
   .sc-rail { display:none; }
   .sc-head h1 { font-size:24px; }
 }
-`
+`;
 
 const NAV = [
-  { label: 'Beranda', href: '#/beranda' },
-  { label: 'Katalog', href: '#/katalog' },
-  { label: 'Studio Konten', href: '#/studio' },
-  { label: 'Kalender', href: '#/kalender' },
-  { label: 'Engagement', href: '#/engagement' },
-  { label: 'Analitik', href: '#/analitik' },
-]
+  { label: "Beranda", href: "#/beranda" },
+  { label: "Katalog", href: "#/katalog" },
+  { label: "Studio Konten", href: "#/studio" },
+  { label: "Kalender", href: "#/kalender" },
+  { label: "Engagement", href: "#/engagement" },
+  { label: "Analitik", href: "#/analitik" },
+];
 
 const RAIL = [
-  { icon: 'lucide:link-2', label: 'Link affiliate', href: '#/link' },
-  { icon: 'lucide:list-ordered', label: 'Link-in-bio publik', href: '#/bio' },
-  { icon: 'lucide:history', label: 'Riwayat & log', href: '#/riwayat' },
-  { icon: 'lucide:plug', label: 'Akun terhubung', href: '#/akun' },
-  { icon: 'lucide:settings', label: 'Pengaturan', href: '#/pengaturan' },
-]
+  { icon: "lucide:link-2", label: "Link affiliate", href: "#/link" },
+  { icon: "lucide:list-ordered", label: "Link-in-bio publik", href: "#/bio" },
+  { icon: "lucide:history", label: "Riwayat & log", href: "#/riwayat" },
+  { icon: "lucide:plug", label: "Akun terhubung", href: "#/akun" },
+  { icon: "lucide:settings", label: "Pengaturan", href: "#/pengaturan" },
+];
 
 const RAIL_BOTTOM = [
-  { icon: 'lucide:shield-check', label: 'Privasi & data', href: '#/privasi' },
-  { icon: 'lucide:log-out', label: 'Keluar', href: '#/masuk' },
-]
+  { icon: "lucide:shield-check", label: "Privasi & data", href: "#/privasi" },
+  { icon: "lucide:log-out", label: "Keluar", href: "#/masuk" },
+];
 
-const isActive = (href, route) => href.slice(1) === route
+const isActive = (href, route) => href.slice(1) === route;
 
 export default function Layout({ children, route }) {
   return (
@@ -185,37 +185,121 @@ export default function Layout({ children, route }) {
       <div className="sc-frame">
         <header className="sc-top" data-node-id="shell.topbar">
           <a className="sc-pill sc-brand" href="#/beranda">
-            <span className="sc-brand__mark" aria-hidden="true">S</span>
+            <span className="sc-brand__mark" aria-hidden="true">
+              S
+            </span>
             Sebar Cuan
           </a>
           <nav className="sc-pill sc-nav" aria-label="Navigasi utama">
-            {NAV.map(item => <a key={item.href} href={item.href} aria-current={isActive(item.href, route) ? 'page' : undefined}>{item.label}</a>)}
+            {NAV.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href, route) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
           <div className="sc-right">
             <div className="sc-pill">
-              <a className="sc-icon-btn" href="#/katalog" aria-label="Cari produk"><iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon></a>
-              <a className="sc-icon-btn" href="#/akun" aria-label="Notifikasi, 2 belum dibaca"><iconify-icon icon="lucide:bell" aria-hidden="true"></iconify-icon><span className="sc-icon-btn__dot" aria-hidden="true"></span></a>
-              <a className="sc-icon-btn" href="#/privasi" aria-label="Bantuan dan privasi"><iconify-icon icon="lucide:circle-help" aria-hidden="true"></iconify-icon></a>
+              <a
+                className="sc-icon-btn"
+                href="#/katalog"
+                aria-label="Cari produk"
+              >
+                <iconify-icon
+                  icon="lucide:search"
+                  aria-hidden="true"
+                ></iconify-icon>
+              </a>
+              <a
+                className="sc-icon-btn"
+                href="#/akun"
+                aria-label="Notifikasi, 2 belum dibaca"
+              >
+                <iconify-icon
+                  icon="lucide:bell"
+                  aria-hidden="true"
+                ></iconify-icon>
+                <span className="sc-icon-btn__dot" aria-hidden="true"></span>
+              </a>
+              <a
+                className="sc-icon-btn"
+                href="#/privasi"
+                aria-label="Bantuan dan privasi"
+              >
+                <iconify-icon
+                  icon="lucide:circle-help"
+                  aria-hidden="true"
+                ></iconify-icon>
+              </a>
             </div>
-            <a className="sc-pill sc-user" href="#/pengaturan" aria-label="Pengaturan akun Rina Rahma" style={{ color: 'var(--sc-ink)', textDecoration: 'none' }}>
-              <span className="sc-avatar" aria-hidden="true">RR</span>
-              <span className="sc-user__text"><strong>Rina Rahma</strong><span>sebarcuan.id/@rinaracik</span></span>
-              <iconify-icon icon="lucide:chevron-right" aria-hidden="true"></iconify-icon>
+            <a
+              className="sc-pill sc-user"
+              href="#/pengaturan"
+              aria-label="Pengaturan akun Rina Rahma"
+              style={{ color: "var(--sc-ink)", textDecoration: "none" }}
+            >
+              <span className="sc-avatar" aria-hidden="true">
+                RR
+              </span>
+              <span className="sc-user__text">
+                <strong>Rina Rahma</strong>
+                <span>sebarcuan.id/@rinaracik</span>
+              </span>
+              <iconify-icon
+                icon="lucide:chevron-right"
+                aria-hidden="true"
+              ></iconify-icon>
             </a>
           </div>
         </header>
         <div className="sc-body">
-          <nav className="sc-rail" aria-label="Alat cepat" data-node-id="shell.rail">
+          <nav
+            className="sc-rail"
+            aria-label="Alat cepat"
+            data-node-id="shell.rail"
+          >
             <div className="sc-rail__group">
-              {RAIL.map(item => <a key={item.href} className="sc-icon-btn" href={item.href} aria-label={item.label} title={item.label} aria-current={isActive(item.href, route) ? 'page' : undefined}><iconify-icon icon={item.icon} aria-hidden="true"></iconify-icon></a>)}
+              {RAIL.map((item) => (
+                <a
+                  key={item.href}
+                  className="sc-icon-btn"
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  aria-current={isActive(item.href, route) ? "page" : undefined}
+                >
+                  <iconify-icon
+                    icon={item.icon}
+                    aria-hidden="true"
+                  ></iconify-icon>
+                </a>
+              ))}
             </div>
             <div className="sc-rail__group">
-              {RAIL_BOTTOM.map(item => <a key={item.href} className="sc-icon-btn" href={item.href} aria-label={item.label} title={item.label}><iconify-icon icon={item.icon} aria-hidden="true"></iconify-icon></a>)}
+              {RAIL_BOTTOM.map((item) => (
+                <a
+                  key={item.href}
+                  className="sc-icon-btn"
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                >
+                  <iconify-icon
+                    icon={item.icon}
+                    aria-hidden="true"
+                  ></iconify-icon>
+                </a>
+              ))}
             </div>
           </nav>
-          <main className="sc-main" data-node-id="shell.main">{children}</main>
+          <main className="sc-main" data-node-id="shell.main">
+            {children}
+          </main>
         </div>
       </div>
     </div>
-  )
+  );
 }

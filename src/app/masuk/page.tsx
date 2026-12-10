@@ -13,5 +13,7 @@ export default async function MasukPage({
 }) {
   if (await getSession()) redirect(siteConfig.homePath);
   const { mode } = await searchParams;
-  return <MasukPrototype initialMode={mode === "daftar" ? "daftar" : "masuk"} />;
+  return (
+    <MasukPrototype initialMode={mode === "daftar" ? "daftar" : "masuk"} />
+  );
 }

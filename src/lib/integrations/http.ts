@@ -21,14 +21,18 @@ const SECRET_KEYS = /token|secret|password|signature|authorization/i;
 // Copy a payload for logging with every secret-looking field removed.
 export function redact(value: unknown, depth = 0): unknown {
   if (depth > 4) return "…";
-  if (Array.isArray(value)) return value.slice(0, 10).map((item) => redact(item, depth + 1));
+  if (Array.isArray(value))
+    return value.slice(0, 10).map((item) => redact(item, depth + 1));
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value))
-      out[key] = SECRET_KEYS.test(key) ? "[disembunyikan]" : redact(item, depth + 1);
+      out[key] = SECRET_KEYS.test(key)
+        ? "[disembunyikan]"
+        : redact(item, depth + 1);
     return out;
   }
-  if (typeof value === "string" && value.length > 300) return `${value.slice(0, 300)}…`;
+  if (typeof value === "string" && value.length > 300)
+    return `${value.slice(0, 300)}…`;
   return value;
 }
 
@@ -39,7 +43,10 @@ export async function requestJson<T = Record<string, unknown>>(
   const { timeoutMs = 20_000, ...rest } = init;
   let response: Response;
   try {
-    response = await fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs) });
+    response = await fetch(url, {
+      ...rest,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   } catch (error) {
     throw new IntegrationError("Layanan eksternal tidak bisa dihubungi.", {
       retryable: true,
@@ -54,25 +61,35 @@ export async function requestJson<T = Record<string, unknown>>(
     body = { raw: text.slice(0, 300) };
   }
   if (!response.ok) {
-    const apiError = (body as { error?: { message?: string; code?: number | string } })?.error;
-    throw new IntegrationError(apiError?.message || `Permintaan gagal (${response.status}).`, {
-      status: response.status,
-      code: apiError?.code,
-      retryable: response.status >= 500 || response.status === 429,
-      summary: redact(body) as Record<string, unknown>,
-    });
+    const apiError = (
+      body as { error?: { message?: string; code?: number | string } }
+    )?.error;
+    throw new IntegrationError(
+      apiError?.message || `Permintaan gagal (${response.status}).`,
+      {
+        status: response.status,
+        code: apiError?.code,
+        retryable: response.status >= 500 || response.status === 429,
+        summary: redact(body) as Record<string, unknown>,
+      },
+    );
   }
   return body as T;
 }
 
-export function form(values: Record<string, string | number | boolean | undefined | null>) {
+export function form(
+  values: Record<string, string | number | boolean | undefined | null>,
+) {
   const body = new URLSearchParams();
   for (const [key, value] of Object.entries(values))
     if (value !== undefined && value !== null) body.set(key, String(value));
   return body;
 }
 
-export function withQuery(url: string, values: Record<string, string | number | undefined>) {
+export function withQuery(
+  url: string,
+  values: Record<string, string | number | undefined>,
+) {
   const target = new URL(url);
   for (const [key, value] of Object.entries(values))
     if (value !== undefined) target.searchParams.set(key, String(value));

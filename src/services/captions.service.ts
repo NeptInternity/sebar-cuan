@@ -5,7 +5,12 @@ import { affiliateLinks, savedProducts } from "@/db/schema";
 import { goDisplayUrl } from "@/lib/config";
 import { notFound } from "@/lib/errors";
 import { aiAvailable, generateCaptionsWithAi } from "@/lib/integrations/ai";
-import { captionIssues, templateCaptions, type CaptionSet, type TemplateInput } from "@/lib/sebar/captions";
+import {
+  captionIssues,
+  templateCaptions,
+  type CaptionSet,
+  type TemplateInput,
+} from "@/lib/sebar/captions";
 import { CAPTION_LIMITS, DISCLOSURE, PLATFORMS } from "@/lib/sebar/constants";
 import { formatCount, formatRupiah } from "@/lib/sebar/format";
 import type { GenerateCaptionsInput } from "@/validators/captions";
@@ -14,7 +19,10 @@ import { getSettings } from "./profile.service";
 
 // Captions per platform: AI when enabled and configured, templates otherwise.
 // The disclosure is never part of the editable text; it is appended on publish.
-export async function generateCaptions(userId: string, input: GenerateCaptionsInput) {
+export async function generateCaptions(
+  userId: string,
+  input: GenerateCaptionsInput,
+) {
   const product = await getProduct(userId, input.productId);
   if (!product) throw notFound("Produk tidak ditemukan di katalog kamu.");
   const settings = await getSettings(userId);
@@ -23,7 +31,12 @@ export async function generateCaptions(userId: string, input: GenerateCaptionsIn
     const [link] = await db
       .select({ code: affiliateLinks.redirectCode })
       .from(affiliateLinks)
-      .where(and(eq(affiliateLinks.id, input.affiliateLinkId), eq(affiliateLinks.userId, userId)))
+      .where(
+        and(
+          eq(affiliateLinks.id, input.affiliateLinkId),
+          eq(affiliateLinks.userId, userId),
+        ),
+      )
       .limit(1);
     if (!link) throw notFound("Link affiliate tidak ditemukan.");
     goDisplay = goDisplayUrl(link.code);
@@ -31,13 +44,21 @@ export async function generateCaptions(userId: string, input: GenerateCaptionsIn
   const [saved] = await db
     .select({ bioNumber: savedProducts.bioNumber })
     .from(savedProducts)
-    .where(and(eq(savedProducts.userId, userId), eq(savedProducts.productId, product.id)))
+    .where(
+      and(
+        eq(savedProducts.userId, userId),
+        eq(savedProducts.productId, product.id),
+      ),
+    )
     .limit(1);
 
   const template: TemplateInput = {
     productName: product.name,
     price: formatRupiah(product.price),
-    points: input.points ?? [`Rating ${product.rating.toString().replace(".", ",")}`, `Terjual ${formatCount(product.salesCount)}`],
+    points: input.points ?? [
+      `Rating ${product.rating.toString().replace(".", ",")}`,
+      `Terjual ${formatCount(product.salesCount)}`,
+    ],
     bioNumber: saved?.bioNumber ?? null,
     goDisplay,
     tone: input.tone ?? settings.caption.captionTone,

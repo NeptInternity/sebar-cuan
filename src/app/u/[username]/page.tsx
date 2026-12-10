@@ -8,8 +8,17 @@ import { getPublicBio } from "@/services/profile.service";
 export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Link-in-bio" };
 
-export default async function BioPage({ params }: { params: Promise<{ username: string }> }) {
+export default async function BioPage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
   const bio = await getPublicBio((await params).username);
   if (!bio) notFound();
-  return <BioPrototype bio={bio} host={publicBaseUrl().replace(/^https?:\/\//, "")} />;
+  return (
+    <BioPrototype
+      bio={bio}
+      host={publicBaseUrl().replace(/^https?:\/\//, "")}
+    />
+  );
 }

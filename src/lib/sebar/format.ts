@@ -5,14 +5,20 @@ export function formatRupiah(value: number) {
 }
 
 export function formatCount(value: number) {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(".", ",")} jt`;
+  if (value >= 1_000_000)
+    return `${(value / 1_000_000).toFixed(1).replace(".", ",")} jt`;
   if (value >= 1000) return `${(value / 1000).toFixed(1).replace(".", ",")} rb`;
   return String(value);
 }
 
 // "YYYY-MM-DD" of an instant in a creator's timezone.
 export function localDate(instant: Date, timeZone: string) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(instant);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
 }
 
 const OFFSETS: Record<string, string> = {

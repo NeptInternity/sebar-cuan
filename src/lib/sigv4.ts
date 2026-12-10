@@ -13,9 +13,14 @@ export type S3Target = {
 };
 
 const encode = (value: string) =>
-  encodeURIComponent(value).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
-const hmac = (key: Buffer | string, value: string) => createHmac("sha256", key).update(value).digest();
-const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+  encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+const hmac = (key: Buffer | string, value: string) =>
+  createHmac("sha256", key).update(value).digest();
+const sha256 = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 export function objectUrl(target: S3Target, key: string) {
   const endpoint = new URL(target.endpoint);
@@ -33,7 +38,10 @@ export function presignUrl(
   now = new Date(),
 ) {
   const url = new URL(objectUrl(target, key));
-  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const amzDate = now
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
   const day = amzDate.slice(0, 8);
   const scope = `${day}/${target.region}/s3/aws4_request`;
   const params: [string, string][] = [
@@ -48,9 +56,26 @@ export function presignUrl(
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([k, v]) => `${k}=${v}`)
     .join("&");
-  const canonical = [method, url.pathname, query, `host:${url.host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
-  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256(canonical)].join("\n");
-  const signingKey = hmac(hmac(hmac(hmac(`AWS4${target.secretAccessKey}`, day), target.region), "s3"), "aws4_request");
-  const signature = createHmac("sha256", signingKey).update(stringToSign).digest("hex");
+  const canonical = [
+    method,
+    url.pathname,
+    query,
+    `host:${url.host}\n`,
+    "host",
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
+  const stringToSign = [
+    "AWS4-HMAC-SHA256",
+    amzDate,
+    scope,
+    sha256(canonical),
+  ].join("\n");
+  const signingKey = hmac(
+    hmac(hmac(hmac(`AWS4${target.secretAccessKey}`, day), target.region), "s3"),
+    "aws4_request",
+  );
+  const signature = createHmac("sha256", signingKey)
+    .update(stringToSign)
+    .digest("hex");
   return `${url.origin}${url.pathname}?${query}&X-Amz-Signature=${signature}`;
 }

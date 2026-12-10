@@ -14,7 +14,9 @@ export const profiles = pgTable("profiles", {
   bio: varchar("bio", { length: 280 }).default("").notNull(),
   timezone: text("timezone").default("Asia/Jakarta").notNull(),
   notificationEmail: text("notification_email"),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())

@@ -8,6 +8,8 @@ export function POST(request: Request) {
   return withApiSession(request, async (session) => {
     throttle(`outbound:${session.user.id}`, 10, 60_000);
     const input = outboundSearchSchema.parse(await readJson(request));
-    return Response.json({ data: await searchOutbound(session.user.id, input.keyword) });
+    return Response.json({
+      data: await searchOutbound(session.user.id, input.keyword),
+    });
   });
 }

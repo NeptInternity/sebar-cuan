@@ -15,6 +15,9 @@ export function POST(request: Request) {
   return withApiSession(request, async (session) => {
     throttle(`links:${session.user.id}`, 30, 60_000);
     const input = createLinkSchema.parse(await readJson(request));
-    return Response.json({ data: await createLink(session.user.id, input) }, { status: 201 });
+    return Response.json(
+      { data: await createLink(session.user.id, input) },
+      { status: 201 },
+    );
   });
 }

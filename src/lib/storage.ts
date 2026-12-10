@@ -35,31 +35,49 @@ function s3Target(): S3Target {
 export function storageRoot() {
   const dir = process.env.STORAGE_DIR || ".data/storage";
   // Runtime data folder, not source: keep it out of build output tracing.
-  return isAbsolute(dir) ? dir : resolve(/*turbopackIgnore: true*/ process.cwd(), dir);
+  return isAbsolute(dir)
+    ? dir
+    : resolve(/*turbopackIgnore: true*/ process.cwd(), dir);
 }
 
 export function localPath(key: string) {
   const root = storageRoot();
   const full = normalize(resolve(root, key));
-  if (!full.startsWith(root + sep)) throw new Error("Kunci penyimpanan tidak valid.");
+  if (!full.startsWith(root + sep))
+    throw new Error("Kunci penyimpanan tidak valid.");
   return full;
 }
 
 export function publicUrlFor(key: string) {
   if (storageDriver() === "s3") {
     const base = process.env.S3_PUBLIC_URL;
-    return base ? `${base.replace(/\/+$/, "")}/${key}` : objectUrl(s3Target(), key);
+    return base
+      ? `${base.replace(/\/+$/, "")}/${key}`
+      : objectUrl(s3Target(), key);
   }
   return `${publicBaseUrl()}/media/${key}`;
 }
 
 type UploadToken = { key: string; exp: number; max: number; type: string };
 
-export function createUploadUrl(key: string, contentType: string, maxBytes: number) {
+export function createUploadUrl(
+  key: string,
+  contentType: string,
+  maxBytes: number,
+) {
   if (storageDriver() === "s3")
-    return { url: presignUrl(s3Target(), "PUT", key, 900), method: "PUT" as const, headers: { "Content-Type": contentType } };
+    return {
+      url: presignUrl(s3Target(), "PUT", key, 900),
+      method: "PUT" as const,
+      headers: { "Content-Type": contentType },
+    };
   const payload = Buffer.from(
-    JSON.stringify({ key, exp: Date.now() + 15 * 60_000, max: maxBytes, type: contentType } satisfies UploadToken),
+    JSON.stringify({
+      key,
+      exp: Date.now() + 15 * 60_000,
+      max: maxBytes,
+      type: contentType,
+    } satisfies UploadToken),
   ).toString("base64url");
   const token = `${payload}.${signValue(payload, "upload")}`;
   return {
@@ -71,9 +89,16 @@ export function createUploadUrl(key: string, contentType: string, maxBytes: numb
 
 export function readUploadToken(token: string): UploadToken | null {
   const [payload, signature] = token.split(".");
-  if (!payload || !signature || !verifySignedValue(payload, signature, "upload")) return null;
+  if (
+    !payload ||
+    !signature ||
+    !verifySignedValue(payload, signature, "upload")
+  )
+    return null;
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as UploadToken;
+    const data = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as UploadToken;
     return data.exp > Date.now() ? data : null;
   } catch {
     return null;
@@ -81,7 +106,11 @@ export function readUploadToken(token: string): UploadToken | null {
 }
 
 // Streams a request body to local storage, refusing anything over `max` bytes.
-export async function writeLocalStream(key: string, body: ReadableStream<Uint8Array>, max: number) {
+export async function writeLocalStream(
+  key: string,
+  body: ReadableStream<Uint8Array>,
+  max: number,
+) {
   const target = localPath(key);
   await mkdir(dirname(target), { recursive: true });
   let size = 0;
@@ -94,16 +123,24 @@ export async function writeLocalStream(key: string, body: ReadableStream<Uint8Ar
   return size;
 }
 
-export async function putFile(key: string, filePath: string, contentType: string) {
+export async function putFile(
+  key: string,
+  filePath: string,
+  contentType: string,
+) {
   if (storageDriver() === "s3") {
     const info = await stat(filePath);
     const response = await fetch(presignUrl(s3Target(), "PUT", key, 900), {
       method: "PUT",
-      headers: { "Content-Type": contentType, "Content-Length": String(info.size) },
+      headers: {
+        "Content-Type": contentType,
+        "Content-Length": String(info.size),
+      },
       body: Readable.toWeb(createReadStream(filePath)) as ReadableStream,
       duplex: "half",
     } as RequestInit);
-    if (!response.ok) throw new Error(`Unggah ke object storage gagal (${response.status}).`);
+    if (!response.ok)
+      throw new Error(`Unggah ke object storage gagal (${response.status}).`);
     return;
   }
   const target = localPath(key);
@@ -113,5 +150,7 @@ export async function putFile(key: string, filePath: string, contentType: string
 
 // Where the worker can read a stored object: a file path or a signed URL.
 export function readableSource(key: string) {
-  return storageDriver() === "s3" ? presignUrl(s3Target(), "GET", key, 900) : localPath(key);
+  return storageDriver() === "s3"
+    ? presignUrl(s3Target(), "GET", key, 900)
+    : localPath(key);
 }

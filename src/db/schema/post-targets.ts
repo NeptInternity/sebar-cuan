@@ -1,4 +1,11 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { contentPosts } from "./content-posts";
 import { user } from "./user";
 
@@ -24,7 +31,9 @@ export const postTargets = pgTable(
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     lastError: text("last_error"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
@@ -32,7 +41,10 @@ export const postTargets = pgTable(
   },
   (table) => [
     index("post_targets_scheduled_idx").on(table.scheduledAt),
-    index("post_targets_user_scheduled_idx").on(table.userId, table.scheduledAt),
+    index("post_targets_user_scheduled_idx").on(
+      table.userId,
+      table.scheduledAt,
+    ),
     index("post_targets_external_idx").on(table.platform, table.externalPostId),
   ],
 );

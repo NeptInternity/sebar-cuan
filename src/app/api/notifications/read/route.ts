@@ -7,6 +7,10 @@ export const runtime = "nodejs";
 export function POST(request: Request) {
   return withApiSession(request, async (session) => {
     const input = markReadSchema.parse(await readJson(request));
-    return Response.json({ data: { updated: await markNotificationsRead(session.user.id, input.ids) } });
+    return Response.json({
+      data: {
+        updated: await markNotificationsRead(session.user.id, input.ids),
+      },
+    });
   });
 }

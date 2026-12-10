@@ -13,6 +13,8 @@ export function GET(request: Request) {
 export function PATCH(request: Request) {
   return withApiSession(request, async (session) => {
     const input = updateSettingsSchema.parse(await readJson(request));
-    return Response.json({ data: await updateSettings(session.user.id, input) });
+    return Response.json({
+      data: await updateSettings(session.user.id, input),
+    });
   });
 }

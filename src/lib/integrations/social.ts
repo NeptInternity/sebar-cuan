@@ -39,22 +39,52 @@ export type PublishRequest = {
 
 type Summary = Record<string, unknown>;
 export type PublishStep =
-  | { state: "published"; externalPostId: string; permalink: string | null; request: Summary; response: Summary }
-  | { state: "processing"; containerId: string; request: Summary; response: Summary };
+  | {
+      state: "published";
+      externalPostId: string;
+      permalink: string | null;
+      request: Summary;
+      response: Summary;
+    }
+  | {
+      state: "processing";
+      containerId: string;
+      request: Summary;
+      response: Summary;
+    };
 
-export type ThreadsPost = { id: string; text: string; username: string; permalink: string | null };
+export type ThreadsPost = {
+  id: string;
+  text: string;
+  username: string;
+  permalink: string | null;
+};
 
 export interface SocialAdapter {
   mode: "mock" | "live";
   authorizeUrl(platform: Platform, state: string): string | null;
   exchangeCode(platform: Platform, code: string): Promise<ConnectedAccount>;
-  refresh(account: AccountAuth): Promise<{ accessToken: string; expiresAt: Date | null }>;
+  refresh(
+    account: AccountAuth,
+  ): Promise<{ accessToken: string; expiresAt: Date | null }>;
   publish(account: AccountAuth, request: PublishRequest): Promise<PublishStep>;
   quota(account: AccountAuth): Promise<{ used: number; limit: number } | null>;
-  replyToComment(account: AccountAuth, commentId: string, message: string): Promise<{ id: string }>;
-  privateReply(account: AccountAuth, commentId: string, message: string): Promise<{ id: string }>;
+  replyToComment(
+    account: AccountAuth,
+    commentId: string,
+    message: string,
+  ): Promise<{ id: string }>;
+  privateReply(
+    account: AccountAuth,
+    commentId: string,
+    message: string,
+  ): Promise<{ id: string }>;
   searchThreads(account: AccountAuth, keyword: string): Promise<ThreadsPost[]>;
-  insights(account: AccountAuth, externalPostId: string, targetType: string): Promise<{ views: number; reach: number }>;
+  insights(
+    account: AccountAuth,
+    externalPostId: string,
+    targetType: string,
+  ): Promise<{ views: number; reach: number }>;
 }
 
 const DAY = 86_400_000;
@@ -73,15 +103,23 @@ const mockAdapter: SocialAdapter = {
       externalAccountId: `mock-${platform}-${stableNumber(handle, 1_000_000)}`,
       username: platform === "facebook" ? `Halaman ${handle}` : `@${handle}`,
       displayName: handle,
-      accountType: { instagram: "Akun Professional (Creator)", facebook: "Facebook Page", threads: "Profil Threads" }[platform],
+      accountType: {
+        instagram: "Akun Professional (Creator)",
+        facebook: "Facebook Page",
+        threads: "Profil Threads",
+      }[platform],
       accessToken: `mock-token-${randomUUID()}`,
       refreshToken: null,
-      expiresAt: platform === "facebook" ? null : new Date(Date.now() + 60 * DAY),
+      expiresAt:
+        platform === "facebook" ? null : new Date(Date.now() + 60 * DAY),
       scopes: PLATFORM_SCOPES[platform],
     };
   },
   async refresh() {
-    return { accessToken: `mock-token-${randomUUID()}`, expiresAt: new Date(Date.now() + 60 * DAY) };
+    return {
+      accessToken: `mock-token-${randomUUID()}`,
+      expiresAt: new Date(Date.now() + 60 * DAY),
+    };
   },
   async publish(account, request) {
     const summary = {
@@ -90,15 +128,23 @@ const mockAdapter: SocialAdapter = {
       media: request.mediaKind ?? "text",
     };
     if (request.title.toLowerCase().includes(MOCK_FAIL_MARKER))
-      throw new IntegrationError("Simulasi gagal: konten ditandai [uji-gagal].", {
-        status: 400,
-        code: "MOCK_FAILURE",
-        retryable: true,
-        summary: { error: { code: "MOCK_FAILURE" } },
-      });
+      throw new IntegrationError(
+        "Simulasi gagal: konten ditandai [uji-gagal].",
+        {
+          status: 400,
+          code: "MOCK_FAILURE",
+          retryable: true,
+          summary: { error: { code: "MOCK_FAILURE" } },
+        },
+      );
     if (request.mediaKind === "video" && !request.containerId) {
       const containerId = `mock-container-${stableNumber(request.idempotencyKey, 1e9)}`;
-      return { state: "processing", containerId, request: summary, response: { id: containerId, status_code: "IN_PROGRESS" } };
+      return {
+        state: "processing",
+        containerId,
+        request: summary,
+        response: { id: containerId, status_code: "IN_PROGRESS" },
+      };
     }
     const externalPostId = `mock-post-${stableNumber(request.idempotencyKey, 1e9)}`;
     return {
@@ -121,9 +167,24 @@ const mockAdapter: SocialAdapter = {
   async searchThreads(_account, keyword) {
     const topic = keyword.trim() || "rekomendasi";
     return [
-      { id: `mock-th-${stableNumber(topic, 1e6)}-1`, username: "@ibu.hemat", text: `Ada ${topic} yang awet dan gampang dirawat? Butuh buat berdua.`, permalink: null },
-      { id: `mock-th-${stableNumber(topic, 1e6)}-2`, username: "@kosankeren", text: `lagi cari ${topic} yang gak makan tempat, ada ide?`, permalink: null },
-      { id: `mock-th-${stableNumber(topic, 1e6)}-3`, username: "@dapur.mungil", text: `Kalian beli ${topic} di mana sih yang harganya masuk akal?`, permalink: null },
+      {
+        id: `mock-th-${stableNumber(topic, 1e6)}-1`,
+        username: "@ibu.hemat",
+        text: `Ada ${topic} yang awet dan gampang dirawat? Butuh buat berdua.`,
+        permalink: null,
+      },
+      {
+        id: `mock-th-${stableNumber(topic, 1e6)}-2`,
+        username: "@kosankeren",
+        text: `lagi cari ${topic} yang gak makan tempat, ada ide?`,
+        permalink: null,
+      },
+      {
+        id: `mock-th-${stableNumber(topic, 1e6)}-3`,
+        username: "@dapur.mungil",
+        text: `Kalian beli ${topic} di mana sih yang harganya masuk akal?`,
+        permalink: null,
+      },
     ];
   },
   async insights(_account, externalPostId) {

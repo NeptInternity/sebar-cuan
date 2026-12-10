@@ -25,7 +25,9 @@ const SERVICE_STATUS: Record<ServiceErrorKind, number> = {
   unavailable: 503,
 };
 
-export type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+export type Session = NonNullable<
+  Awaited<ReturnType<typeof auth.api.getSession>>
+>;
 
 // Shared HTTP concerns only. Domain rules and Drizzle queries live in services.
 export async function withApiSession(
@@ -166,6 +168,9 @@ export function throttle(key: string, limit: number, windowMs: number) {
 
 // First address in X-Forwarded-For when behind the reverse proxy.
 export function clientIp(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
   return forwarded || request.headers.get("x-real-ip") || null;
 }

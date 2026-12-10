@@ -1,4 +1,12 @@
-import { boolean, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 export const engagementRules = pgTable("engagement_rules", {
@@ -18,7 +26,9 @@ export const engagementRules = pgTable("engagement_rules", {
   postTargetId: uuid("post_target_id"),
   isActive: boolean("is_active").default(true).notNull(),
   templateCursor: integer("template_cursor").default(0).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())

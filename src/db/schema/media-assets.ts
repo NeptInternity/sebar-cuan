@@ -34,7 +34,11 @@ export const mediaAssets = pgTable(
     publicUrl: text("public_url"),
     mimeType: text("mime_type"),
     fileName: text("file_name"),
-    durationSec: numeric("duration_sec", { precision: 8, scale: 2, mode: "number" }),
+    durationSec: numeric("duration_sec", {
+      precision: 8,
+      scale: 2,
+      mode: "number",
+    }),
     width: integer("width"),
     height: integer("height"),
     sizeBytes: bigint("size_bytes", { mode: "number" }),
@@ -42,11 +46,18 @@ export const mediaAssets = pgTable(
     progress: integer("progress").default(0).notNull(),
     renderSpec: jsonb("render_spec").$type<RenderSpec>(),
     error: text("error"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("media_assets_user_created_idx").on(table.userId, table.createdAt.desc())],
+  (table) => [
+    index("media_assets_user_created_idx").on(
+      table.userId,
+      table.createdAt.desc(),
+    ),
+  ],
 );

@@ -8,7 +8,8 @@ let lastSweep = Date.now();
 export function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
   if (now - lastSweep > 60_000) {
-    for (const [name, bucket] of buckets) if (bucket.reset <= now) buckets.delete(name);
+    for (const [name, bucket] of buckets)
+      if (bucket.reset <= now) buckets.delete(name);
     lastSweep = now;
   }
   const bucket = buckets.get(key);

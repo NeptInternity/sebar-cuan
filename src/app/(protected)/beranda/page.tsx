@@ -10,7 +10,10 @@ export const metadata: Metadata = { title: "Beranda" };
 export default async function Page() {
   const { user } = await requireSession();
   const profile = await getOrCreateProfile(user);
-  const [dashboard, engagement] = await Promise.all([getDashboard(user.id), engagementStats(user.id)]);
+  const [dashboard, engagement] = await Promise.all([
+    getDashboard(user.id),
+    engagementStats(user.id),
+  ]);
   return (
     <BerandaPrototype
       userName={user.name}

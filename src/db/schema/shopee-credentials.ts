@@ -13,7 +13,9 @@ export const shopeeCredentials = pgTable("shopee_credentials", {
   status: text("status").default("unverified").notNull(),
   lastError: text("last_error"),
   lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())

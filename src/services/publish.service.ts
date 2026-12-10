@@ -1,10 +1,21 @@
 import "server-only";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { affiliateLinks, contentPosts, mediaAssets, postTargets, products, publishLogs } from "@/db/schema";
+import {
+  affiliateLinks,
+  contentPosts,
+  mediaAssets,
+  postTargets,
+  products,
+  publishLogs,
+} from "@/db/schema";
 import { goUrl, publicBaseUrl } from "@/lib/config";
 import { IntegrationError, redact } from "@/lib/integrations/http";
-import { socialAdapter, type AccountAuth, type PublishRequest } from "@/lib/integrations/social";
+import {
+  socialAdapter,
+  type AccountAuth,
+  type PublishRequest,
+} from "@/lib/integrations/social";
 import { composeCaption } from "@/lib/sebar/captions";
 import { MAX_PUBLISH_ATTEMPTS, type Platform } from "@/lib/sebar/constants";
 import { localDate, startOfLocalDay } from "@/lib/sebar/format";
@@ -12,7 +23,11 @@ import { PLATFORM_LABEL } from "@/lib/sebar/labels";
 import { mediaNeed } from "@/lib/sebar/targets";
 import { getAccountAuth } from "./accounts.service";
 import { notify, recordAudit } from "./audit.service";
-import { creatorTimezone, dailyPostLimit, recomputeContentStatus } from "./content.service";
+import {
+  creatorTimezone,
+  dailyPostLimit,
+  recomputeContentStatus,
+} from "./content.service";
 import { getSettings } from "./profile.service";
 
 // What the worker should do with the job after one step.
@@ -22,7 +37,9 @@ const DONE: JobOutcome = { kind: "done" };
 // Waits between publish attempts (PRD: retry maksimal 3 kali). Tests shorten
 // them with PUBLISH_RETRY_DELAYS_MS, e.g. "500,1000".
 function retryDelays() {
-  const custom = process.env.PUBLISH_RETRY_DELAYS_MS?.split(",").map(Number).filter((value) => value > 0);
+  const custom = process.env.PUBLISH_RETRY_DELAYS_MS?.split(",")
+    .map(Number)
+    .filter((value) => value > 0);
   return custom?.length ? custom : [60_000, 300_000];
 }
 const pollDelay = () => (socialAdapter().mode === "mock" ? 1_500 : 15_000);
@@ -55,7 +72,10 @@ async function loadTarget(targetId: string) {
     })
     .from(postTargets)
     .innerJoin(contentPosts, eq(contentPosts.id, postTargets.contentPostId))
-    .leftJoin(affiliateLinks, eq(affiliateLinks.id, contentPosts.affiliateLinkId))
+    .leftJoin(
+      affiliateLinks,
+      eq(affiliateLinks.id, contentPosts.affiliateLinkId),
+    )
     .leftJoin(mediaAssets, eq(mediaAssets.id, contentPosts.mediaAssetId))
     .leftJoin(products, eq(products.id, contentPosts.productId))
     .where(eq(postTargets.id, targetId))
@@ -64,7 +84,8 @@ async function loadTarget(targetId: string) {
 }
 type TargetRow = NonNullable<Awaited<ReturnType<typeof loadTarget>>>;
 
-const absolute = (url: string) => (/^https?:\/\//.test(url) ? url : `${publicBaseUrl()}${url}`);
+const absolute = (url: string) =>
+  /^https?:\/\//.test(url) ? url : `${publicBaseUrl()}${url}`;
 
 function buildRequest(row: TargetRow): PublishRequest {
   const caption = {
@@ -72,11 +93,15 @@ function buildRequest(row: TargetRow): PublishRequest {
     facebook: row.captionFacebook,
     threads: row.captionThreads,
   }[row.platform];
-  const video = row.mediaType === "video" && row.mediaStatus === "ready" && row.mediaUrl ? row.mediaUrl : null;
+  const video =
+    row.mediaType === "video" && row.mediaStatus === "ready" && row.mediaUrl
+      ? row.mediaUrl
+      : null;
   const images = (row.productImages ?? []).map(absolute);
   const need = mediaNeed(row.platform, row.targetType);
   const useVideo = need === "video" || (need === "any" && video);
-  const useImages = need === "image" || need === "images" || (need === "any" && !video);
+  const useImages =
+    need === "image" || need === "images" || (need === "any" && !video);
   return {
     targetType: row.targetType,
     caption: composeCaption(caption),
@@ -111,7 +136,10 @@ async function writeLog(
 
 // Moves a post to 08.00 tomorrow when today's platform quota is used up.
 async function postponeIfOverQuota(row: TargetRow, account: AccountAuth) {
-  const [settings, timezone] = await Promise.all([getSettings(row.userId), creatorTimezone(row.userId)]);
+  const [settings, timezone] = await Promise.all([
+    getSettings(row.userId),
+    creatorTimezone(row.userId),
+  ]);
   const today = startOfLocalDay(localDate(new Date(), timezone), timezone);
   const [published] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -126,16 +154,28 @@ async function postponeIfOverQuota(row: TargetRow, account: AccountAuth) {
       ),
     );
   let reason: string | null = null;
-  if (published.count >= dailyPostLimit(row.platform, settings)) reason = "Batas post harian di pengaturan sudah tercapai.";
+  if (published.count >= dailyPostLimit(row.platform, settings))
+    reason = "Batas post harian di pengaturan sudah tercapai.";
   const adapter = socialAdapter();
   if (!reason && adapter.mode === "live") {
     const quota = await adapter.quota(account).catch(() => null);
-    if (quota && quota.used >= quota.limit) reason = `Kuota ${PLATFORM_LABEL[row.platform]} (${quota.limit}/24 jam) sudah habis.`;
+    if (quota && quota.used >= quota.limit)
+      reason = `Kuota ${PLATFORM_LABEL[row.platform]} (${quota.limit}/24 jam) sudah habis.`;
   }
   if (!reason) return 0;
   const next = new Date(today.getTime() + DAY + 8 * 3_600_000);
-  await db.update(postTargets).set({ scheduledAt: next, status: "pending" }).where(eq(postTargets.id, row.id));
-  await writeLog(row, row.attempts, "postponed", null, { platform: row.platform }, { reason, next_run: next.toISOString() });
+  await db
+    .update(postTargets)
+    .set({ scheduledAt: next, status: "pending" })
+    .where(eq(postTargets.id, row.id));
+  await writeLog(
+    row,
+    row.attempts,
+    "postponed",
+    null,
+    { platform: row.platform },
+    { reason, next_run: next.toISOString() },
+  );
   await notify(
     row.userId,
     "quota_postponed",
@@ -148,9 +188,21 @@ async function postponeIfOverQuota(row: TargetRow, account: AccountAuth) {
 async function finalFailure(row: TargetRow, attempt: number, message: string) {
   await db
     .update(postTargets)
-    .set({ status: "failed", lastError: message.slice(0, 500), containerId: null, attempts: attempt })
+    .set({
+      status: "failed",
+      lastError: message.slice(0, 500),
+      containerId: null,
+      attempts: attempt,
+    })
     .where(eq(postTargets.id, row.id));
-  await recordAudit(row.userId, "target.failed", "post_target", row.id, { platform: row.platform, error: message.slice(0, 200) }, { source: "worker" });
+  await recordAudit(
+    row.userId,
+    "target.failed",
+    "post_target",
+    row.id,
+    { platform: row.platform, error: message.slice(0, 200) },
+    { source: "worker" },
+  );
   await recomputeContentStatus(row.contentPostId);
   return DONE;
 }
@@ -158,7 +210,9 @@ async function finalFailure(row: TargetRow, attempt: number, message: string) {
 // One step of publishing a target: start an attempt, poll a processing
 // container, or finish. Containers are reused while polling so a retry never
 // creates a duplicate post.
-export async function processPublishTarget(targetId: string): Promise<JobOutcome> {
+export async function processPublishTarget(
+  targetId: string,
+): Promise<JobOutcome> {
   const row = await loadTarget(targetId);
   if (!row || !["pending", "processing"].includes(row.status)) return DONE;
   const early = row.scheduledAt.getTime() - Date.now();
@@ -176,9 +230,14 @@ export async function processPublishTarget(targetId: string): Promise<JobOutcome
     const wait = await postponeIfOverQuota(row, account);
     if (wait > 0) return { kind: "retry", delayMs: wait };
   }
-  const attempt = row.containerId ? Math.max(row.attempts, 1) : row.attempts + 1;
+  const attempt = row.containerId
+    ? Math.max(row.attempts, 1)
+    : row.attempts + 1;
   if (!row.containerId) {
-    await db.update(postTargets).set({ status: "processing", attempts: attempt }).where(eq(postTargets.id, row.id));
+    await db
+      .update(postTargets)
+      .set({ status: "processing", attempts: attempt })
+      .where(eq(postTargets.id, row.id));
     await recomputeContentStatus(row.contentPostId);
   }
 
@@ -196,11 +255,30 @@ export async function processPublishTarget(targetId: string): Promise<JobOutcome
       const [polls] = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(publishLogs)
-        .where(and(eq(publishLogs.postTargetId, row.id), eq(publishLogs.attempt, attempt), eq(publishLogs.status, "processing")));
+        .where(
+          and(
+            eq(publishLogs.postTargetId, row.id),
+            eq(publishLogs.attempt, attempt),
+            eq(publishLogs.status, "processing"),
+          ),
+        );
       if (polls.count >= MAX_POLLS)
-        throw new IntegrationError("Platform terlalu lama memproses video.", { code: "CONTAINER_TIMEOUT", retryable: true });
-      await db.update(postTargets).set({ containerId: step.containerId, status: "processing" }).where(eq(postTargets.id, row.id));
-      await writeLog(row, attempt, "processing", 200, step.request, step.response);
+        throw new IntegrationError("Platform terlalu lama memproses video.", {
+          code: "CONTAINER_TIMEOUT",
+          retryable: true,
+        });
+      await db
+        .update(postTargets)
+        .set({ containerId: step.containerId, status: "processing" })
+        .where(eq(postTargets.id, row.id));
+      await writeLog(
+        row,
+        attempt,
+        "processing",
+        200,
+        step.request,
+        step.response,
+      );
       return { kind: "retry", delayMs: pollDelay() };
     }
     await db
@@ -214,22 +292,44 @@ export async function processPublishTarget(targetId: string): Promise<JobOutcome
       })
       .where(eq(postTargets.id, row.id));
     await writeLog(row, attempt, "published", 200, step.request, step.response);
-    await recordAudit(row.userId, "target.published", "post_target", row.id, { platform: row.platform, externalPostId: step.externalPostId }, { source: "worker" });
+    await recordAudit(
+      row.userId,
+      "target.published",
+      "post_target",
+      row.id,
+      { platform: row.platform, externalPostId: step.externalPostId },
+      { source: "worker" },
+    );
     await recomputeContentStatus(row.contentPostId);
     return DONE;
   } catch (error) {
     const info = error instanceof IntegrationError ? error.info : {};
     const message = error instanceof Error ? error.message : "Publikasi gagal.";
-    const retryable = error instanceof IntegrationError ? info.retryable !== false : true;
-    await writeLog(row, attempt, "failed", info.status ?? null, requestSummary, info.summary ?? { error: { message: message.slice(0, 300) } });
+    const retryable =
+      error instanceof IntegrationError ? info.retryable !== false : true;
+    await writeLog(
+      row,
+      attempt,
+      "failed",
+      info.status ?? null,
+      requestSummary,
+      info.summary ?? { error: { message: message.slice(0, 300) } },
+    );
     if (retryable && attempt < MAX_PUBLISH_ATTEMPTS) {
       const delays = retryDelays();
       await db
         .update(postTargets)
-        .set({ status: "pending", lastError: message.slice(0, 500), containerId: null })
+        .set({
+          status: "pending",
+          lastError: message.slice(0, 500),
+          containerId: null,
+        })
         .where(eq(postTargets.id, row.id));
       await recomputeContentStatus(row.contentPostId);
-      return { kind: "retry", delayMs: delays[Math.min(attempt - 1, delays.length - 1)] };
+      return {
+        kind: "retry",
+        delayMs: delays[Math.min(attempt - 1, delays.length - 1)],
+      };
     }
     return finalFailure(row, attempt, message);
   }

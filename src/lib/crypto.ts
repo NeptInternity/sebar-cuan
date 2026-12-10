@@ -55,7 +55,10 @@ export function decryptSecret(payload: string): string {
 // Raw IP addresses are never stored (PRD: hash IP).
 export function hashIp(ip: string | null | undefined) {
   if (!ip) return null;
-  return createHmac("sha256", subkey("ip")).update(ip).digest("hex").slice(0, 32);
+  return createHmac("sha256", subkey("ip"))
+    .update(ip)
+    .digest("hex")
+    .slice(0, 32);
 }
 
 export function hashText(value: string) {

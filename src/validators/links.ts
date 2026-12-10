@@ -20,11 +20,17 @@ export const createLinkSchema = z
     campaign: z
       .string()
       .trim()
-      .regex(/^[A-Za-z0-9]{0,30}$/, "Kampanye hanya huruf dan angka, tanpa spasi.")
+      .regex(
+        /^[A-Za-z0-9]{0,30}$/,
+        "Kampanye hanya huruf dan angka, tanpa spasi.",
+      )
       .optional(),
   })
   .strict()
-  .refine((value) => Boolean(value.productId) !== Boolean(value.url), "Pilih produk dari katalog atau tempel satu link Shopee.");
+  .refine(
+    (value) => Boolean(value.productId) !== Boolean(value.url),
+    "Pilih produk dari katalog atau tempel satu link Shopee.",
+  );
 
 export const updateLinkSchema = z
   .object({

@@ -45,7 +45,8 @@ export type Conversion = {
 export type ShopeeCredentials = { appId: string; secret: string };
 
 const ENDPOINT =
-  process.env.SHOPEE_AFFILIATE_ENDPOINT || "https://open-api.affiliate.shopee.co.id/graphql";
+  process.env.SHOPEE_AFFILIATE_ENDPOINT ||
+  "https://open-api.affiliate.shopee.co.id/graphql";
 
 const SORT_TYPE: Record<CatalogSort, number> = {
   sales: 2,
@@ -56,7 +57,10 @@ const SORT_TYPE: Record<CatalogSort, number> = {
 
 function applyFilters(items: ProductOffer[], query: CatalogQuery) {
   const keyword = query.keyword?.trim().toLowerCase();
-  const sorters: Record<CatalogSort, (a: ProductOffer, b: ProductOffer) => number> = {
+  const sorters: Record<
+    CatalogSort,
+    (a: ProductOffer, b: ProductOffer) => number
+  > = {
     commission: (a, b) => b.commissionRate - a.commissionRate,
     sales: (a, b) => b.salesCount - a.salesCount,
     price_asc: (a, b) => a.price - b.price,
@@ -66,38 +70,47 @@ function applyFilters(items: ProductOffer[], query: CatalogQuery) {
     .filter(
       (item) =>
         (!keyword ||
-          `${item.name} ${item.category} ${item.shopName}`.toLowerCase().includes(keyword)) &&
+          `${item.name} ${item.category} ${item.shopName}`
+            .toLowerCase()
+            .includes(keyword)) &&
         (!query.category || item.category === query.category) &&
         (query.maxPrice === undefined || item.price < query.maxPrice) &&
         (query.minRating === undefined || item.rating >= query.minRating) &&
-        (query.minCommission === undefined || item.commissionRate >= query.minCommission),
+        (query.minCommission === undefined ||
+          item.commissionRate >= query.minCommission),
     )
     .sort(sorters[query.sort]);
 }
 
 // Shopee Affiliate Open API signing: SHA256(AppId + Timestamp + Payload + Secret).
-async function graphql<T>(credentials: ShopeeCredentials, query: string): Promise<T> {
+async function graphql<T>(
+  credentials: ShopeeCredentials,
+  query: string,
+): Promise<T> {
   const payload = JSON.stringify({ query });
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = createHash("sha256")
     .update(`${credentials.appId}${timestamp}${payload}${credentials.secret}`)
     .digest("hex");
-  const body = await requestJson<{ data?: T; errors?: { message: string; extensions?: { code?: number } }[] }>(
-    ENDPOINT,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `SHA256 Credential=${credentials.appId}, Timestamp=${timestamp}, Signature=${signature}`,
-      },
-      body: payload,
+  const body = await requestJson<{
+    data?: T;
+    errors?: { message: string; extensions?: { code?: number } }[];
+  }>(ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `SHA256 Credential=${credentials.appId}, Timestamp=${timestamp}, Signature=${signature}`,
     },
-  );
+    body: payload,
+  });
   if (body.errors?.length || !body.data)
-    throw new IntegrationError(body.errors?.[0]?.message || "Shopee API menolak permintaan.", {
-      code: body.errors?.[0]?.extensions?.code,
-      retryable: false,
-    });
+    throw new IntegrationError(
+      body.errors?.[0]?.message || "Shopee API menolak permintaan.",
+      {
+        code: body.errors?.[0]?.extensions?.code,
+        retryable: false,
+      },
+    );
   return body.data;
 }
 
@@ -111,9 +124,12 @@ export function shopeeClient(credentials: ShopeeCredentials | null) {
   const mock = integrationsMode() === "mock";
   const live = () => {
     if (!credentials)
-      throw new IntegrationError("Simpan AppID dan Secret Shopee Affiliate dulu di halaman Akun.", {
-        code: "SHOPEE_NOT_CONNECTED",
-      });
+      throw new IntegrationError(
+        "Simpan AppID dan Secret Shopee Affiliate dulu di halaman Akun.",
+        {
+          code: "SHOPEE_NOT_CONNECTED",
+        },
+      );
     return credentials;
   };
 
@@ -122,14 +138,22 @@ export function shopeeClient(credentials: ShopeeCredentials | null) {
 
     async verify() {
       if (mock) return;
-      await graphql(live(), "{ productOfferV2(page: 1, limit: 1) { nodes { itemId } } }");
+      await graphql(
+        live(),
+        "{ productOfferV2(page: 1, limit: 1) { nodes { itemId } } }",
+      );
     },
 
-    async searchProducts(query: CatalogQuery): Promise<{ items: ProductOffer[]; hasMore: boolean }> {
+    async searchProducts(
+      query: CatalogQuery,
+    ): Promise<{ items: ProductOffer[]; hasMore: boolean }> {
       if (mock) {
         const all = applyFilters(mockCatalog(), query);
         const start = (query.page - 1) * query.limit;
-        return { items: all.slice(start, start + query.limit), hasMore: all.length > start + query.limit };
+        return {
+          items: all.slice(start, start + query.limit),
+          hasMore: all.length > start + query.limit,
+        };
       }
       const args = [
         query.keyword ? `keyword: ${str(query.keyword)}` : null,
@@ -150,7 +174,9 @@ export function shopeeClient(credentials: ShopeeCredentials | null) {
         productLink: string;
         offerLink?: string;
       };
-      const data = await graphql<{ productOfferV2: { nodes: Node[]; pageInfo?: { hasNextPage?: boolean } } }>(
+      const data = await graphql<{
+        productOfferV2: { nodes: Node[]; pageInfo?: { hasNextPage?: boolean } };
+      }>(
         live(),
         `{ productOfferV2(${args.join(", ")}) { nodes { itemId productName price priceMin commissionRate ratingStar sales imageUrl shopName productLink offerLink } pageInfo { hasNextPage } } }`,
       );
@@ -197,7 +223,12 @@ export function shopeeClient(credentials: ShopeeCredentials | null) {
               orders: {
                 orderId: string;
                 orderStatus: string;
-                items: { itemId: string | number; itemName: string; itemTotalCommission?: string; actualAmount?: string }[];
+                items: {
+                  itemId: string | number;
+                  itemName: string;
+                  itemTotalCommission?: string;
+                  actualAmount?: string;
+                }[];
               }[];
             }[];
             pageInfo: { hasNextPage: boolean; scrollId?: string };
@@ -216,7 +247,9 @@ export function shopeeClient(credentials: ShopeeCredentials | null) {
                 itemName: item.itemName,
                 status: order.orderStatus.toLowerCase(),
                 commission: Number(item.itemTotalCommission) || 0,
-                orderAmount: item.actualAmount ? Number(item.actualAmount) : null,
+                orderAmount: item.actualAmount
+                  ? Number(item.actualAmount)
+                  : null,
                 purchaseTime: new Date(node.purchaseTime * 1000),
                 utmContent: node.utmContent ?? "",
               });

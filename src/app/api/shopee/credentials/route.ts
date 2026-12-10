@@ -18,7 +18,9 @@ export function PUT(request: Request) {
   return withApiSession(request, async (session) => {
     throttle(`shopee-credentials:${session.user.id}`, 10, 60_000);
     const input = shopeeCredentialsSchema.parse(await readJson(request));
-    return Response.json({ data: await saveShopeeCredentials(session.user.id, input) });
+    return Response.json({
+      data: await saveShopeeCredentials(session.user.id, input),
+    });
   });
 }
 

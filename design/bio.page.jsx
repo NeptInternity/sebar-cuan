@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState } from "react";
 
 export const css = `
 .bi-root { --bi-bg:#e9e9e6; --bi-card:#fff; --bi-panel:#f4f4f1; --bi-line:#e4e4df; --bi-ink:#151515; --bi-ink-hover:#2c2c2c; --bi-on-dark:#fff; --bi-muted:#5f5f5a; --bi-orange:#cc4519; --bi-orange-tint:#fde8df; --bi-hatch-a:#e1e1dc; --bi-hatch-b:#f0f0ec; --bi-glass:rgb(255 255 255 / 18%);
@@ -33,71 +33,189 @@ export const css = `
 .bi-foot { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:8px; color:var(--bi-muted); font-size:12px; text-align:center; }
 .bi-foot a { color:var(--bi-ink); }
 .bi-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-`
+`;
 
 const ITEMS = [
-  { no: 16, name: 'Set pisau dapur 6 pcs stainless', note: 'Tajam lama, gagang anti licin', code: 'pd16bi' },
-  { no: 15, name: 'Lampu tidur sensor gerak isi ulang', note: 'Nyala otomatis waktu lewat', code: 'lt15bi' },
-  { no: 14, name: 'Rak sepatu lipat 5 susun', note: 'Bisa dilipat, hemat tempat', code: 'rs14bi' },
-  { no: 13, name: 'Tumbler stainless 900 ml', note: 'Dingin sampai 12 jam', code: 'tb13bi' },
-  { no: 12, name: 'Rice cooker mini 0,8 L anti lengket', note: 'Masak nasi 15 menit, pas berdua', code: 'rc12bi' },
-  { no: 11, name: 'Kotak makan 3 sekat microwave-safe', note: 'Bekal kantor, tidak bocor', code: 'km11bi' },
-]
+  {
+    no: 16,
+    name: "Set pisau dapur 6 pcs stainless",
+    note: "Tajam lama, gagang anti licin",
+    code: "pd16bi",
+  },
+  {
+    no: 15,
+    name: "Lampu tidur sensor gerak isi ulang",
+    note: "Nyala otomatis waktu lewat",
+    code: "lt15bi",
+  },
+  {
+    no: 14,
+    name: "Rak sepatu lipat 5 susun",
+    note: "Bisa dilipat, hemat tempat",
+    code: "rs14bi",
+  },
+  {
+    no: 13,
+    name: "Tumbler stainless 900 ml",
+    note: "Dingin sampai 12 jam",
+    code: "tb13bi",
+  },
+  {
+    no: 12,
+    name: "Rice cooker mini 0,8 L anti lengket",
+    note: "Masak nasi 15 menit, pas berdua",
+    code: "rc12bi",
+  },
+  {
+    no: 11,
+    name: "Kotak makan 3 sekat microwave-safe",
+    note: "Bekal kantor, tidak bocor",
+    code: "km11bi",
+  },
+];
 
 export default function Page() {
-  const [query, setQuery] = useState('')
-  const [going, setGoing] = useState('')
-  const q = query.trim().replace(/^no\.?\s*/i, '').toLowerCase()
-  const list = useMemo(() => ITEMS.filter(item => !q || String(item.no) === q || item.name.toLowerCase().includes(q)), [q])
+  const [query, setQuery] = useState("");
+  const [going, setGoing] = useState("");
+  const q = query
+    .trim()
+    .replace(/^no\.?\s*/i, "")
+    .toLowerCase();
+  const list = useMemo(
+    () =>
+      ITEMS.filter(
+        (item) =>
+          !q || String(item.no) === q || item.name.toLowerCase().includes(q),
+      ),
+    [q],
+  );
 
   return (
     <main className="bi-root" data-node-id="bio.page">
       <div className="bi-wrap">
         <header className="bi-profile">
-          <span className="bi-avatar" aria-hidden="true">RR</span>
+          <span className="bi-avatar" aria-hidden="true">
+            RR
+          </span>
           <h1>Rina Rahma</h1>
           <p className="bi-handle">sebarcuan.id/@rinaracik</p>
-          <p className="bi-bio">Racikan rumah tangga hemat & barang dapur yang beneran aku pakai 🍳</p>
+          <p className="bi-bio">
+            Racikan rumah tangga hemat & barang dapur yang beneran aku pakai 🍳
+          </p>
           <nav className="bi-socials" aria-label="Media sosial Rina">
-            <a href="#/bio" aria-label="Instagram @rinaracik"><iconify-icon icon="mdi:instagram" aria-hidden="true"></iconify-icon></a>
-            <a href="#/bio" aria-label="Threads @rinaracik"><iconify-icon icon="simple-icons:threads" aria-hidden="true"></iconify-icon></a>
-            <a href="#/bio" aria-label="Facebook Racik Rumah Rina"><iconify-icon icon="mdi:facebook" aria-hidden="true"></iconify-icon></a>
+            <a href="#/bio" aria-label="Instagram @rinaracik">
+              <iconify-icon
+                icon="mdi:instagram"
+                aria-hidden="true"
+              ></iconify-icon>
+            </a>
+            <a href="#/bio" aria-label="Threads @rinaracik">
+              <iconify-icon
+                icon="simple-icons:threads"
+                aria-hidden="true"
+              ></iconify-icon>
+            </a>
+            <a href="#/bio" aria-label="Facebook Racik Rumah Rina">
+              <iconify-icon
+                icon="mdi:facebook"
+                aria-hidden="true"
+              ></iconify-icon>
+            </a>
           </nav>
         </header>
 
-        <p className="bi-disc"><iconify-icon icon="lucide:info" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}></iconify-icon><span><strong>Link affiliate.</strong> Aku dapat komisi kecil kalau kamu beli lewat link di bawah, tanpa biaya tambahan untukmu.</span></p>
+        <p className="bi-disc">
+          <iconify-icon
+            icon="lucide:info"
+            aria-hidden="true"
+            style={{ flexShrink: 0, marginTop: "2px" }}
+          ></iconify-icon>
+          <span>
+            <strong>Link affiliate.</strong> Aku dapat komisi kecil kalau kamu
+            beli lewat link di bawah, tanpa biaya tambahan untukmu.
+          </span>
+        </p>
 
         <label className="bi-search">
           <iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon>
           <span className="bi-sr">Cari nomor atau nama produk</span>
-          <input type="search" inputMode="search" placeholder="Cari nomor dari video, mis. 12" value={query} onChange={event => setQuery(event.target.value)} />
+          <input
+            type="search"
+            inputMode="search"
+            placeholder="Cari nomor dari video, mis. 12"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </label>
 
         {list.length ? (
           <ol className="bi-list" aria-label="Produk rekomendasi">
-            {list.map(item => (
-              <li key={item.no} className="bi-item" data-hit={q !== '' && String(item.no) === q ? 'true' : 'false'}>
-                <span className="bi-no" aria-label={`Nomor ${item.no}`}>{item.no}</span>
-                <span className="bi-thumb" aria-hidden="true"><iconify-icon icon="lucide:image"></iconify-icon></span>
+            {list.map((item) => (
+              <li
+                key={item.no}
+                className="bi-item"
+                data-hit={q !== "" && String(item.no) === q ? "true" : "false"}
+              >
+                <span className="bi-no" aria-label={`Nomor ${item.no}`}>
+                  {item.no}
+                </span>
+                <span className="bi-thumb" aria-hidden="true">
+                  <iconify-icon icon="lucide:image"></iconify-icon>
+                </span>
                 <div className="bi-info">
                   <h2 className="bi-name">{item.name}</h2>
                   <p className="bi-note">{item.note}</p>
-                  <a className="bi-buy" href="#/bio" onClick={event => { event.preventDefault(); setGoing(item.code) }} aria-label={`Beli ${item.name} di Shopee`}>Beli di Shopee<iconify-icon icon="lucide:arrow-up-right" aria-hidden="true"></iconify-icon></a>
+                  <a
+                    className="bi-buy"
+                    href="#/bio"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setGoing(item.code);
+                    }}
+                    aria-label={`Beli ${item.name} di Shopee`}
+                  >
+                    Beli di Shopee
+                    <iconify-icon
+                      icon="lucide:arrow-up-right"
+                      aria-hidden="true"
+                    ></iconify-icon>
+                  </a>
                 </div>
               </li>
             ))}
           </ol>
         ) : (
-          <p className="bi-empty" role="status">Nomor “{query}” tidak ditemukan. Produk mungkin sudah diganti, coba cek video terbaru.</p>
+          <p className="bi-empty" role="status">
+            Nomor “{query}” tidak ditemukan. Produk mungkin sudah diganti, coba
+            cek video terbaru.
+          </p>
         )}
 
-        {going ? <p className="bi-disc" role="status" style={{ background: 'var(--bi-card)' }}><iconify-icon icon="lucide:external-link" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}></iconify-icon><span>Mengarahkan lewat <strong>sebarcuan.id/go/{going}</strong> ke halaman produk Shopee (demo, tidak membuka tab baru).</span></p> : null}
+        {going ? (
+          <p
+            className="bi-disc"
+            role="status"
+            style={{ background: "var(--bi-card)" }}
+          >
+            <iconify-icon
+              icon="lucide:external-link"
+              aria-hidden="true"
+              style={{ flexShrink: 0, marginTop: "2px" }}
+            ></iconify-icon>
+            <span>
+              Mengarahkan lewat <strong>sebarcuan.id/go/{going}</strong> ke
+              halaman produk Shopee (demo, tidak membuka tab baru).
+            </span>
+          </p>
+        ) : null}
 
         <footer className="bi-foot">
           <p>Harga dan stok mengikuti Shopee saat kamu membuka link.</p>
-          <p>Dibuat dengan Sebar Cuan · <a href="#/privasi">Privasi</a></p>
+          <p>
+            Dibuat dengan Sebar Cuan · <a href="#/privasi">Privasi</a>
+          </p>
         </footer>
       </div>
     </main>
-  )
+  );
 }
