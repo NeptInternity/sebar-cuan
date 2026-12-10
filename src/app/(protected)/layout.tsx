@@ -1,6 +1,6 @@
-import { Brand } from "@/components/brand";
-import { SignOutButton } from "@/components/sign-out-button";
+import { SebarShell } from "@/features/sebar/shell";
 import { requireSession } from "@/lib/session";
+import { getOrCreateProfile } from "@/services/profile.service";
 
 export const runtime = "nodejs";
 
@@ -9,21 +9,13 @@ export default async function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireSession();
+  const { user } = await requireSession();
+  const profile = await getOrCreateProfile(user);
   return (
-    <>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
-          <Brand />
-          <SignOutButton />
-        </div>
-      </header>
-      <main
-        id="main-content"
-        className="mx-auto max-w-6xl px-6 py-12 sm:px-10 sm:py-16"
-      >
-        {children}
-      </main>
-    </>
+    <SebarShell
+      user={{ name: user.name, email: user.email, username: profile.username }}
+    >
+      {children}
+    </SebarShell>
   );
 }

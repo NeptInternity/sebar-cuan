@@ -1,0 +1,68 @@
+# The whole Sebar Cuan stack in containers: PostgreSQL, a one-shot migrator,
+# the web app, and the background worker. Use it to test the production images
+# locally or to self-host on one machine. Start it with npm run docker:up, which
+# creates .env.docker with private values on first run. Manual equivalent:
+#   docker compose -p sebar-cuan -f compose.prod.yaml --env-file .env.docker up -d --build
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run npm run docker:up to create .env.docker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run docker:up to create .env.docker}
+      POSTGRES_DB: ${POSTGRES_DB:?Run npm run docker:up to create .env.docker}
+    # Not published: only the containers on this network reach the database.
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  migrate:
+    build: { context: ., target: migrator }
+    image: sebar-cuan-migrate:local
+    environment: &database
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    image: sebar-cuan:local
+    # Every app setting (auth, encryption key, integrations, storage) comes from
+    # .env.docker; DATABASE_URL and STORAGE_DIR are fixed for this stack.
+    env_file: .env.docker
+    environment: &runtime
+      <<: *database
+      STORAGE_DIR: /app/.data/storage
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      - media-storage:/app/.data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  worker:
+    build: { context: ., target: worker }
+    image: sebar-cuan-worker:local
+    env_file: .env.docker
+    environment: *runtime
+    # Shares the app's media folder: it reads uploads and writes rendered videos.
+    volumes:
+      - media-storage:/app/.data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+volumes:
+  postgres-data:
+  media-storage:

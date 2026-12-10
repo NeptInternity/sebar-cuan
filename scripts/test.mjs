@@ -75,6 +75,13 @@ try {
     STARTER_TEST_DATABASE_URL: url,
     STARTER_TEST_RUN: project,
     BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+    ENCRYPTION_KEY: randomBytes(32).toString("hex"),
+    INTEGRATIONS_MODE: "mock",
+    PUBLISH_RETRY_DELAYS_MS: "200,400",
+    META_APP_SECRET: randomBytes(16).toString("hex"),
+    META_WEBHOOK_VERIFY_TOKEN: randomBytes(12).toString("hex"),
+    STORAGE_DRIVER: "local",
+    STORAGE_DIR: resolve(root, ".data", project),
     BETTER_AUTH_URL: "http://localhost:3101",
   };
   delete testEnv.__NEXT_PROCESSED_ENV;

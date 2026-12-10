@@ -1,0 +1,122 @@
+.ak-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ak-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ak-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ak-card__top .sc-plat {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+.ak-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+.ak-dl dt {
+  color: var(--sc-muted);
+}
+.ak-dl dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ak-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ak-scopes code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--sc-panel);
+  font-size: 10px;
+}
+.ak-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.ak-actions > * {
+  flex: 1;
+}
+.ak-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.ak-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.ak-form .ak-wide {
+  grid-column: 1 / -1;
+}
+.ak-secret {
+  position: relative;
+}
+.ak-secret .sc-input {
+  padding-right: 44px;
+}
+.ak-secret button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  transform: translateY(-50%);
+}
+.ak-notes {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ak-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--sc-panel);
+  font-size: 13px;
+}
+.ak-note[data-tone="bad"] {
+  background: var(--sc-red-bg);
+}
+.ak-note[data-tone="warn"] {
+  background: var(--sc-amber-bg);
+}
+@media (max-width: 1180px) {
+  .ak-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ak-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .ak-grid,
+  .ak-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

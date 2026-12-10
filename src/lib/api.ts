@@ -1,8 +1,10 @@
 import "server-only";
-import { ZodError } from "zod";
+import { ZodError, type z } from "zod";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { ServiceError, type ServiceErrorKind } from "@/lib/errors";
 import type { Permissions } from "@/lib/permissions";
+import { rateLimit } from "@/lib/rate-limit";
 
 export class ApiError extends Error {
   constructor(
@@ -14,7 +16,18 @@ export class ApiError extends Error {
   }
 }
 
-type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+const SERVICE_STATUS: Record<ServiceErrorKind, number> = {
+  not_found: 404,
+  conflict: 409,
+  invalid: 422,
+  forbidden: 403,
+  limit: 429,
+  unavailable: 503,
+};
+
+export type Session = NonNullable<
+  Awaited<ReturnType<typeof auth.api.getSession>>
+>;
 
 // Shared HTTP concerns only. Domain rules and Drizzle queries live in services.
 export async function withApiSession(
@@ -48,6 +61,17 @@ export async function withApiSession(
       response = Response.json(
         { error: { code: error.code, message: error.message } },
         { status: error.status },
+      );
+    } else if (error instanceof ServiceError) {
+      response = Response.json(
+        {
+          error: {
+            code: error.code,
+            message: error.message,
+            ...(error.details ? { details: error.details } : {}),
+          },
+        },
+        { status: SERVICE_STATUS[error.kind] },
       );
     } else if (error instanceof ZodError) {
       response = Response.json(
@@ -122,4 +146,31 @@ export async function readJson(request: Request): Promise<unknown> {
   } catch {
     throw new ApiError(400, "INVALID_JSON", "Send valid JSON.");
   }
+}
+
+export function parseQuery<T extends z.ZodType>(
+  schema: T,
+  request: Request,
+): z.infer<T> {
+  return schema.parse(Object.fromEntries(new URL(request.url).searchParams));
+}
+
+// Per-key request budget for endpoints that call paid or rate-limited APIs.
+export function throttle(key: string, limit: number, windowMs: number) {
+  const result = rateLimit(key, limit, windowMs);
+  if (!result.ok)
+    throw new ApiError(
+      429,
+      "RATE_LIMITED",
+      `Terlalu banyak permintaan. Coba lagi dalam ${result.retryAfter} detik.`,
+    );
+}
+
+// First address in X-Forwarded-For when behind the reverse proxy.
+export function clientIp(request: Request) {
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  return forwarded || request.headers.get("x-real-ip") || null;
 }

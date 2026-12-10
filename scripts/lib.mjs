@@ -54,6 +54,10 @@ export async function prepareEnvironment(cwd = root) {
   const additions = {};
   if (!process.env.BETTER_AUTH_SECRET)
     additions.BETTER_AUTH_SECRET = randomBytes(32).toString("hex");
+  // Sebar Cuan encrypts platform tokens and the Shopee secret with AES-256-GCM.
+  // Losing this key makes stored secrets unreadable, so it is never rotated here.
+  if (!process.env.ENCRYPTION_KEY)
+    additions.ENCRYPTION_KEY = randomBytes(32).toString("hex");
   if (!process.env.DATABASE_URL) {
     const local = {
       POSTGRES_USER: process.env.POSTGRES_USER || "starter",
