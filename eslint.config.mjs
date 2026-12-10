@@ -7,6 +7,7 @@ export default defineConfig([
   ...nextTs,
   globalIgnores([
     ".next/**",
+    "dist/**",
     "node_modules/**",
     "next-env.d.ts",
     // DesainPakeAI source files; the app uses the ports in src/features/sebar.

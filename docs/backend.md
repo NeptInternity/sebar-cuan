@@ -156,7 +156,7 @@ Rules the code relies on:
 
 - **Mode.** `INTEGRATIONS_MODE=mock` (default) makes no external calls: catalog, OAuth, publishing and insights are simulated so the whole flow works locally. `live` calls Shopee, Meta Graph and Threads with the app credentials in `.env.example`.
 - **Secrets.** Platform tokens and the Shopee secret are encrypted with `ENCRYPTION_KEY` (AES-256-GCM, `src/lib/crypto.ts`) and never returned by an API. Publish logs store redacted request/response summaries.
-- **Worker.** Rendering, publishing, retries, comment replies and analytics sync are rows in the `jobs` table (`jobs.service.ts`). Run `npm run worker` next to `npm run dev` (`npm run worker -- --once` processes due jobs and exits). Rendering needs `ffmpeg` on `PATH`.
+- **Worker.** Rendering, publishing, retries, comment replies and analytics sync are rows in the `jobs` table (`jobs.service.ts`). Run `npm run worker` next to `npm run dev` (`npm run worker -- --once` processes due jobs and exits). Rendering needs `ffmpeg` on `PATH`. In production the worker runs as one bundled file (`npm run build:worker` → `dist/worker.cjs`); the `worker` Docker target builds and ships it with ffmpeg.
 - **Publishing.** Each target publishes on its own, with an idempotency key, up to 3 attempts, and platform daily caps checked before queuing. A content item becomes `partial` when some targets fail.
 - **Engagement.** Inbound replies follow the creator's rules and daily limits. Threads outbound replies always wait for manual approval and stay within 10 per day.
 - **Deletion.** `scope: "all"` deletes the user row; every Sebar Cuan table cascades from it. `data_deletion_requests` has no foreign key on purpose, so a ticket stays checkable at `/privasi?status=DEL-…`.

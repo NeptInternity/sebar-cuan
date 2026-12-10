@@ -12,6 +12,7 @@
     "dev": "next dev",
     "worker": "node --conditions=react-server --import tsx src/worker/main.ts",
     "build": "next build",
+    "build:worker": "esbuild src/worker/main.ts --bundle --platform=node --target=node22 --format=cjs --conditions=react-server --outfile=dist/worker.cjs --log-level=warning",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -30,6 +31,10 @@
     "db:down": "node scripts/database.mjs down",
     "db:status": "node scripts/database.mjs status",
     "db:logs": "node scripts/database.mjs logs",
+    "docker:up": "node scripts/docker.mjs up",
+    "docker:down": "node scripts/docker.mjs down",
+    "docker:status": "node scripts/docker.mjs status",
+    "docker:logs": "node scripts/docker.mjs logs",
     "test:setup": "node scripts/test-setup.mjs"
   },
   "dependencies": {
@@ -57,6 +62,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "drizzle-kit": "0.31.10",
+    "esbuild": "0.25.12",
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.4",
     "postcss": "8.5.28",

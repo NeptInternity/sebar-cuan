@@ -24,11 +24,15 @@ playwright-report
 playwright.config.ts
 compose.dev.yaml
 compose.test.yaml
+compose.prod.yaml
 Dockerfile
 .dockerignore
 
-# Documentation and editor config.
+# Documentation, design prototypes, and editor config.
 docs
+design
+.bikinpakeai
+.dpai
 *.md
 !README.md
 .mcp.json
