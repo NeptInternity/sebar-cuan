@@ -23,6 +23,12 @@ await check("Auth secret", () => {
       "Run npm run setup or set BETTER_AUTH_SECRET to 32+ characters.",
     );
 });
+await check("Encryption key", () => {
+  if (!/^[0-9a-f]{64}$/i.test(process.env.ENCRYPTION_KEY ?? ""))
+    throw new Error(
+      "Run npm run predev or set ENCRYPTION_KEY to 64 hex characters.",
+    );
+});
 await check("Auth URL", () => {
   const url = new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000");
   if (

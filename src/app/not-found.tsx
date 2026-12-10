@@ -6,13 +6,13 @@ export default function NotFound() {
     <main id="main-content" className="mx-auto max-w-lg px-6 py-24">
       <p className="mb-3 font-mono text-sm text-primary">404</p>
       <h1 className="text-3xl font-semibold tracking-tight">
-        This page isn’t here
+        Halaman tidak ditemukan
       </h1>
       <p className="my-4 text-muted-foreground">
-        Head back to your starting point.
+        Alamat ini tidak ada atau sudah dipindahkan.
       </p>
       <Button asChild>
-        <Link href="/">Go home</Link>
+        <Link href="/">Kembali ke awal</Link>
       </Button>
     </main>
   );

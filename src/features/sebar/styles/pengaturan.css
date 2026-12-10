@@ -1,0 +1,20 @@
+.pg-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:16px; align-items:start; }
+.pg-toc { position:sticky; top:16px; display:flex; flex-direction:column; gap:2px; padding:8px; }
+.pg-toc a { display:flex; align-items:center; gap:8px; min-height:38px; padding:0 12px; border-radius:12px; color:var(--sc-ink); font-size:13px; text-decoration:none; }
+.pg-toc a:hover { background:var(--sc-panel); }
+.pg-toc a[aria-current="true"] { background:var(--sc-ink); color:var(--sc-on-dark); }
+.pg-sections { display:flex; flex-direction:column; gap:16px; }
+.pg-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.pg-grid .pg-wide { grid-column:1 / -1; }
+.pg-prefix { display:flex; align-items:stretch; }
+.pg-prefix span { display:flex; align-items:center; padding:0 10px; border-radius:12px 0 0 12px; background:var(--sc-panel); color:var(--sc-muted); font-size:13px; white-space:nowrap; }
+.pg-prefix .sc-input { border-radius:0 12px 12px 0; }
+.pg-limit { display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:12px; align-items:center; padding:12px; border-radius:14px; background:var(--sc-panel); }
+.pg-limit p { font-size:13px; font-weight:500; }
+.pg-toggles { display:grid; gap:8px; margin-top:14px; }
+.pg-toggle { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:12px; border-radius:14px; background:var(--sc-panel); }
+.pg-bar { position:sticky; bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 12px 12px 18px; border-radius:999px; background:var(--sc-ink); color:var(--sc-on-dark); box-shadow:var(--sc-shadow); }
+.pg-bar .sc-btn--light { background:var(--sc-card); }
+.pg-danger { box-shadow:inset 0 0 0 1px var(--sc-red-bg); }
+@media (max-width: 1180px) { .pg-layout { grid-template-columns:minmax(0,1fr); } .pg-toc { position:static; flex-direction:row; overflow-x:auto; } .pg-toc a { white-space:nowrap; } }
+@media (max-width: 760px) { .pg-grid { grid-template-columns:minmax(0,1fr); } .pg-limit { grid-template-columns:minmax(0,1fr); } .pg-bar { border-radius:20px; flex-direction:column; align-items:stretch; } }

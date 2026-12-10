@@ -26,7 +26,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-body), Arial, Helvetica, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
@@ -80,4 +80,15 @@
   ::selection {
     background: #bb371e22;
   }
+}
+
+/* Sebar Cuan prototype (src/features/sebar): fonts and icon sizing. */
+:root {
+  --font-display: var(--font-body);
+}
+.ico {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
 }

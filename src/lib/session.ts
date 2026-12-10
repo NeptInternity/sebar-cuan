@@ -12,7 +12,7 @@ export const getSession = cache(async () =>
 // Use at the data boundary too: a layout alone doesn't protect actions or APIs.
 export async function requireSession() {
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/masuk");
   return session;
 }
 

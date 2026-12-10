@@ -9,6 +9,8 @@ export default defineConfig([
     ".next/**",
     "node_modules/**",
     "next-env.d.ts",
+    // DesainPakeAI source files; the app uses the ports in src/features/sebar.
+    "design/**",
     "playwright-report/**",
     "test-results/**",
   ]),
