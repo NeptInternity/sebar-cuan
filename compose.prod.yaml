@@ -63,6 +63,19 @@ services:
     restart: unless-stopped
     stop_grace_period: 60s
 
+  # Optional: a named Cloudflare Tunnel for your own domain. Only started by
+  # npm run tunnel when TUNNEL_TOKEN and TUNNEL_HOSTNAME are in .env.docker.
+  # In the Cloudflare dashboard, point the public hostname to http://app:3000.
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   media-storage:

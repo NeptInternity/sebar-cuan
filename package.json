@@ -35,6 +35,8 @@
     "docker:down": "node scripts/docker.mjs down",
     "docker:status": "node scripts/docker.mjs status",
     "docker:logs": "node scripts/docker.mjs logs",
+    "tunnel": "node scripts/tunnel.mjs",
+    "tunnel:stop": "node scripts/tunnel.mjs stop",
     "test:setup": "node scripts/test-setup.mjs"
   },
   "dependencies": {
