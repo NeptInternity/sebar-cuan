@@ -1,120 +1,203 @@
-# Base Postgres — ngodingpakeai starters
+# Sebar Cuan
 
-The PostgreSQL edition of the base starter: **Next.js, Drizzle ORM, PostgreSQL, Better Auth, Tailwind CSS, shadcn/ui, and Motion**. It includes working accounts, a blank protected app, an authenticated Notes API demonstrating the backend standard, project skills, and Context7 configuration.
+Alat kerja untuk kreator affiliate Shopee: **katalog produk, link pelacak, studio konten, jadwal posting, engagement, dan analitik** dalam satu aplikasi.
 
-This is an independent starter. Use it as the foundation for your dashboard, chatbot, or another app.
+Dibangun di atas starter _ngodingpakeai_ (edisi PostgreSQL) dengan **Next.js 16, Drizzle ORM, PostgreSQL 17, Better Auth, Tailwind CSS v4, shadcn/ui, dan Motion**.
 
-## Start here
+---
 
-Install **Node.js 22.12 or newer** and **Docker Desktop**, then start Docker Desktop. Open this project folder in your AI editor and prompt:
+## Daftar isi
 
-> Build a personal reading list with accounts. Set up this project, run it, and let each person manage their own books.
+- [Fitur](#fitur)
+- [Mulai cepat](#mulai-cepat)
+- [Memakai PostgreSQL sendiri](#memakai-postgresql-sendiri)
+- [Struktur project](#struktur-project)
+- [Perintah penting](#perintah-penting)
+- [Testing](#testing)
+- [Deploy & Docker](#deploy--docker)
+- [Troubleshooting](#troubleshooting)
+- [Dokumentasi lanjutan](#dokumentasi-lanjutan)
 
-The agent instructions make local setup part of the first app-building prompt, then continue your feature. No separate database setup prompt is needed. See [the first-run workflow](docs/local-development.md).
+---
 
-Or run inside this folder:
+## Fitur
+
+| Halaman                | Fungsi                                              | Akses       |
+| ---------------------- | --------------------------------------------------- | ----------- |
+| `/masuk`               | Masuk / daftar (email + password lewat Better Auth) | Publik      |
+| `/beranda`             | Ringkasan aktivitas                                 | Perlu login |
+| `/katalog`             | Cari dan simpan produk Shopee                       | Perlu login |
+| `/link`                | Link affiliate dengan pelacakan klik                | Perlu login |
+| `/studio`              | Buat konten (caption, media, render video)          | Perlu login |
+| `/kalender`            | Jadwal posting ke Instagram / Facebook / Threads    | Perlu login |
+| `/engagement`          | Aturan dan tugas balas komentar                     | Perlu login |
+| `/analitik`            | Klik, komisi, dan insights postingan                | Perlu login |
+| `/riwayat`             | Log publikasi                                       | Perlu login |
+| `/akun`, `/pengaturan` | Profil, akun sosial, preferensi                     | Perlu login |
+| `/@username`           | Halaman bio publik kreator                          | Publik      |
+| `/privasi`             | Kebijakan privasi & permintaan hapus data           | Publik      |
+
+> **Mode simulasi.** Dengan `INTEGRATIONS_MODE=mock` (bawaan), Shopee dan Meta disimulasikan tanpa panggilan API sungguhan, tetapi datanya tetap tersimpan di database. Render video, publikasi, dan balasan komentar hanya berjalan saat **worker** (`npm run worker`) hidup.
+
+---
+
+## Mulai cepat
+
+**Prasyarat:** Node.js **22.12+** dan **Docker Desktop** (pastikan sudah berjalan).
 
 ```sh
-npm run setup
-npm run dev
+npm run setup   # install, buat secret, jalankan PostgreSQL, migrasi, cek koneksi
+npm run dev     # jalankan aplikasi
+npm run worker  # (terminal lain) proses background: render, publikasi, balasan
 ```
 
-Open [localhost:3000](http://localhost:3000) and create your own account.
+Buka [localhost:3000](http://localhost:3000) lalu daftar akun baru.
 
-Setup installs pinned dependencies, generates a private auth secret and database password, starts PostgreSQL 17 through `compose.dev.yaml` in Docker, waits for it to be healthy, applies migrations, and checks the connection. Values live in ignored `.env.local`; repeated setup preserves existing values and database records.
+<details>
+<summary>Apa yang dilakukan <code>npm run setup</code>?</summary>
 
-The database is published only on loopback. Fresh setup selects an available high port and records it in `.env.local`. Its data lives in a named Docker volume. Each fresh copy gets a unique Compose project name and its own credentials. To stop it while keeping data, run `npm run db:down`; `npm run db:up` starts it again. Different local copies need different `POSTGRES_PORT` values if running simultaneously.
+- Menginstal dependency dengan versi terkunci.
+- Membuat secret auth dan password database, disimpan di `.env.local` (tidak di-commit).
+- Menjalankan PostgreSQL 17 lewat `compose.dev.yaml`, menunggu sehat, lalu menerapkan migrasi.
+- Memilih port database yang kosong, hanya terbuka di loopback; data disimpan di volume Docker.
+- Aman dijalankan ulang: nilai dan data yang sudah ada tidak ditimpa.
 
-## Already have PostgreSQL?
+Hentikan database tanpa menghapus data dengan `npm run db:down`; nyalakan lagi dengan `npm run db:up`.
 
-Set a connection string in `.env.local` **before** running setup:
+</details>
+
+---
+
+## Memakai PostgreSQL sendiri
+
+Isi `.env.local` **sebelum** menjalankan setup:
 
 ```dotenv
 DATABASE_URL=postgresql://user:password@host:5432/database
+# Opsional, jika provider memberi koneksi langsung terpisah untuk migrasi:
+MIGRATION_DATABASE_URL=postgresql://user:password@host:5432/database
 ```
 
-Then run the same setup and dev commands. A supplied connection bypasses Docker and migrations target that database. Use a database dedicated to this app. Follow your provider's TLS requirements; never disable certificate checks to make a connection work.
+Docker akan dilewati dan migrasi diterapkan ke database tersebut. Gunakan database khusus untuk aplikasi ini, ikuti aturan TLS provider, dan jangan pernah mematikan verifikasi sertifikat.
 
-If your provider supplies separate pooled and direct connections, use the pooled URL for `DATABASE_URL` and the direct URL for `MIGRATION_DATABASE_URL`. Migration commands prefer the latter. Do not commit either URL.
+---
 
-## Build with a prompt
+## Struktur project
 
-Enable Context7 once in your editor; see [AI editor setup](docs/ai-workflow.md). Then try:
+```text
+src/
+├── app/
+│   ├── (auth)/          # halaman masuk/daftar
+│   ├── (protected)/     # halaman yang butuh login
+│   └── api/             # route handler HTTP (tipis)
+├── services/            # logika bisnis + semua query Drizzle
+├── validators/          # skema input Zod
+├── db/schema/           # satu file per tabel, diekspor dari index.ts
+├── features/sebar/      # komponen & CSS tampilan Sebar Cuan
+├── worker/              # proses background (render, publish, engagement)
+├── lib/                 # auth, session, permissions, helper API
+└── components/ui/       # primitive shadcn/ui
+drizzle/                 # migrasi SQL yang di-commit
+```
 
-> Read AGENTS.md and use build-feature. Create a personal reading list. Let me add books, mark them finished, and delete them. Each account should only see its own books. Use Drizzle with PostgreSQL and Context7 for current documentation. Build the smallest working version and test it.
+Alur backend: **API route → cek sesi & validasi → service → Drizzle/PostgreSQL.** Setiap data milik pengguna difilter berdasarkan ID pengguna dari sesi. Detail di [docs/backend.md](docs/backend.md).
 
-No model API key is required by the app. The AI integration supports your coding workflow; runtime chatbot features belong in a derivative.
+---
 
-## What is included
+## Perintah penting
 
-| Area           | Included                                                                     |
-| -------------- | ---------------------------------------------------------------------------- |
-| App            | Next.js App Router, React, strict TypeScript                                 |
-| Data           | Drizzle ORM, node-postgres connection pool, PostgreSQL migrations            |
-| Local database | PostgreSQL 17 in Docker, persistent volume, random credentials, healthcheck  |
-| Accounts       | Better Auth signup/signin/signout, real server-side sessions                 |
-| Roles          | Better Auth access control, permission-guarded API routes and admin page     |
-| UI             | Tailwind v4, shadcn/ui primitives, Lucide icons, Motion with reduced motion  |
-| AI workflow    | AGENTS.md + agent.md, four project skills, Context7 configs for four editors |
-| Quality        | Lint, types, formatting, real PostgreSQL tests, browser auth tests, CI       |
-| Derivatives    | Safe source copier retaining PostgreSQL tooling and base version metadata    |
+### Harian
 
-## Backend example
+| Perintah         | Fungsi                                      |
+| ---------------- | ------------------------------------------- |
+| `npm run dev`    | Siapkan database lalu jalankan aplikasi     |
+| `npm run worker` | Jalankan worker background                  |
+| `npm run doctor` | Cek konfigurasi, koneksi DB, dan tabel auth |
+| `npm run format` | Rapikan kode dan dokumen                    |
 
-The [Notes API](docs/backend.md) demonstrates the standard: **API routes → Better Auth session checks and validation → services → Drizzle/PostgreSQL**. It supports real CRUD with per-account ownership. Database queries live in `src/services/`; each Drizzle table lives in its own file under `src/db/schema/`. The feature-building skill follows this structure for future prompts.
+### Database
 
-The same doc covers **role-based access**: `src/lib/permissions.ts` declares resources and roles, `/api/admin/notes` and `/admin` are guarded by permissions rather than a session alone, and `npm run role:set -- you@example.com admin` promotes an account. Signup can never set a role.
+| Perintah                                     | Fungsi                                   |
+| -------------------------------------------- | ---------------------------------------- |
+| `npm run db:up`                              | Nyalakan PostgreSQL lokal                |
+| `npm run db:down`                            | Matikan (volume data tetap aman)         |
+| `npm run db:status`                          | Status container                         |
+| `npm run db:logs`                            | 80 baris log terakhir                    |
+| `npm run db:generate`                        | Buat SQL migrasi setelah mengubah schema |
+| `npm run db:migrate`                         | Terapkan migrasi                         |
+| `npm run db:studio`                          | Buka Drizzle Studio                      |
+| `npm run role:set -- email@contoh.com admin` | Beri role ke akun                        |
 
-## Commands
+### Build & kualitas
 
-| Command                       | What it does                                                             |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `npm run setup`               | Install, configure, start local PostgreSQL if needed, migrate, diagnose  |
-| `npm run dev`                 | Prepare the database and start the development app                       |
-| `npm run db:up`               | Start this copy's local PostgreSQL; skip for an external connection      |
-| `npm run db:status`           | Inspect this copy's database container                                   |
-| `npm run db:logs`             | Read the last 80 database log lines                                      |
-| `npm run test:setup`          | Verify a fresh setup, retries, and data persistence in a disposable copy |
-| `npm run db:down`             | Stop local containers while preserving the volume                        |
-| `npm run doctor`              | Check config, database connection, auth tables, and AI files             |
-| `npm run db:generate`         | Generate migration SQL after a schema edit                               |
-| `npm run db:migrate`          | Apply committed migrations                                               |
-| `npm run role:set`            | Grant a role: `npm run role:set -- you@example.com admin`                |
-| `npm run db:studio`           | Inspect the database with Drizzle Studio                                 |
-| `npm run check`               | Lint, typecheck, and tests against disposable PostgreSQL                 |
-| `npm run build` / `npm start` | Build and serve the production app                                       |
-| `npm test`                    | Run setup, copying, and real PostgreSQL migration tests                  |
-| `npm run test:e2e`            | Run browser tests against a separate PostgreSQL container                |
-| `npm run format`              | Format source and docs                                                   |
+| Perintah                      | Fungsi                            |
+| ----------------------------- | --------------------------------- |
+| `npm run check`               | Lint + typecheck + test           |
+| `npm run build` / `npm start` | Build dan jalankan versi produksi |
 
-Tests require Docker even if your app uses a hosted database. They launch a unique disposable PostgreSQL server, inject its URL into the test processes, and remove it afterward. Your app database is never used. Browser tests use port **3101**; first run `npx playwright install chromium` and `npm run build`.
+---
 
-## Customize and extend
+## Testing
 
-- Identity: `starter.config.json` and `src/config/site.ts`.
-- Your first feature: `src/app/(protected)/app/page.tsx`.
-- UI tokens: `src/app/globals.css`.
-- Tables: `src/db/schema/` (export tables from `index.ts`); use `pgTable`, PostgreSQL booleans, and timestamps.
-- Add UI primitives: `npx shadcn@4.21.0 add dialog`.
-- Create another PostgreSQL derivative: `npm run create:variant -- dashboard ../my-dashboard`.
+| Perintah             | Fungsi                                                  |
+| -------------------- | ------------------------------------------------------- |
+| `npm test`           | Test unit & migrasi di PostgreSQL sementara             |
+| `npm run test:e2e`   | Test browser (port **3101**)                            |
+| `npm run test:setup` | Verifikasi setup dari salinan baru dan persistensi data |
 
-See [architecture](docs/architecture.md), [derivatives](docs/derivatives.md), [prompts](docs/prompts.md), and [changes from SQLite](docs/variant.md).
+Test butuh Docker dan selalu memakai PostgreSQL sementara, bukan database aplikasi. Sebelum test e2e pertama: `npx playwright install chromium` lalu `npm run build`.
 
-## Hosting
+---
 
-Use a Node.js-compatible host and persistent PostgreSQL service. Set private `DATABASE_URL`, `BETTER_AUTH_SECRET`, and public `BETTER_AUTH_URL` settings. Apply migrations once per release, then build and start. The app itself does not need a persistent database file. For serverless or multiple instances, use an appropriate database pooler and connection limits. See [deployment](docs/deployment.md).
+## Deploy & Docker
 
-For container hosts, `Dockerfile` builds the app (`docker build -t sebar-cuan .`), the background worker with ffmpeg (`--target worker`), and a release migration job (`--target migrator`). `npm run docker:up` runs all of them with PostgreSQL through `compose.prod.yaml` to test a release locally. It is for production only; local development still uses `npm run dev` with `compose.dev.yaml`.
+Butuh host yang mendukung Node.js dan PostgreSQL persisten. Variabel wajib:
 
-Email verification, password recovery email, social login, billing, and AI provider calls are not configured. Add only the services your product needs.
+- `DATABASE_URL` (privat)
+- `BETTER_AUTH_SECRET` (privat)
+- `BETTER_AUTH_URL` (URL publik aplikasi)
+
+Terapkan migrasi sekali per rilis, lalu build dan start.
+
+**Docker:** `Dockerfile` punya tiga target: aplikasi, `worker` (dengan ffmpeg), dan `migrator`.
+
+| Perintah                                | Fungsi                                                      |
+| --------------------------------------- | ----------------------------------------------------------- |
+| `npm run docker:up`                     | Jalankan seluruh stack produksi lokal (`compose.prod.yaml`) |
+| `npm run docker:down`                   | Hentikan stack                                              |
+| `npm run docker:status` / `docker:logs` | Status dan log                                              |
+| `npm run tunnel`                        | Buka stack ke internet lewat Cloudflare Tunnel (HTTPS)      |
+| `npm run tunnel:stop`                   | Hentikan tunnel, kembalikan ke `http://localhost`           |
+
+Tanpa konfigurasi, `tunnel` memberi alamat acak `*.trycloudflare.com`. Isi `TUNNEL_TOKEN` dan `TUNNEL_HOSTNAME` di `.env.docker` untuk domain sendiri. Pengembangan harian tetap memakai `npm run dev`. Panduan lengkap: [docs/deployment.md](docs/deployment.md).
+
+> Belum dikonfigurasi: verifikasi email, reset password via email, login sosial, dan billing.
+
+---
 
 ## Troubleshooting
 
-- **Docker not found / cannot connect:** install and start Docker Desktop, then run setup again.
-- **Your saved database port is occupied:** before first setup, optionally set `POSTGRES_PORT=5434` in `.env.local`. For an existing local setup, update both `POSTGRES_PORT` and the port inside `DATABASE_URL`, then restart the database.
-- **Database password rejected:** verify your private settings. Changing `POSTGRES_PASSWORD` does not change a password inside an existing Docker volume. Restore the original value or deliberately rotate the database credential; do not delete the volume to fix it.
-- **App port changed:** set `BETTER_AUTH_URL=http://localhost:3001` in `.env.local`, then run `npm run dev -- --port 3001`.
-- **Missing auth tables:** run `npm run db:migrate`.
-- **Connection fails:** run `npm run doctor`. Check the URL, network rules, TLS, and credentials. Connection strings are kept out of diagnostic output.
+| Masalah                   | Solusi                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| Docker tidak ditemukan    | Instal dan jalankan Docker Desktop, lalu `npm run setup` lagi.                                |
+| Port database terpakai    | Ubah `POSTGRES_PORT` **dan** port di `DATABASE_URL` pada `.env.local`, lalu restart database. |
+| Password database ditolak | Kembalikan `POSTGRES_PASSWORD` ke nilai awal. Jangan hapus volume untuk memperbaikinya.       |
+| Port aplikasi berubah     | Set `BETTER_AUTH_URL=http://localhost:3001`, lalu `npm run dev -- --port 3001`.               |
+| Tabel auth tidak ada      | `npm run db:migrate`                                                                          |
+| Koneksi gagal             | `npm run doctor`, lalu cek URL, jaringan, TLS, dan kredensial.                                |
 
-MIT. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+---
+
+## Dokumentasi lanjutan
+
+- [Prototype & peta halaman](docs/prototype-sebar-cuan.md)
+- [Backend & API](docs/backend.md)
+- [Arsitektur](docs/architecture.md)
+- [Pengembangan lokal](docs/local-development.md)
+- [Deployment](docs/deployment.md)
+- [Workflow AI editor](docs/ai-workflow.md) · [Contoh prompt](docs/prompts.md)
+- [Derivatif](docs/derivatives.md) · [Perubahan dari SQLite](docs/variant.md)
+
+---
+
+Lisensi MIT. Lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
