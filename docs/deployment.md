@@ -80,3 +80,35 @@ Use PostgreSQL backups or your provider's backup service and test restoration. D
 Account emails are not verified by the base. Add an email provider for verification and password recovery when needed. Reassess shared auth rate limiting when scaling to multiple app instances.
 
 References: [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql), [node-postgres pooling](https://node-postgres.com/features/pooling), [Better Auth Drizzle adapter](https://better-auth.com/docs/adapters/drizzle), [PostgreSQL Docker image](https://hub.docker.com/_/postgres).
+
+## Buka dari HP lewat Cloudflare Tunnel (gratis)
+
+Cloudflare Tunnel membuat alamat HTTPS publik yang meneruskan ke stack Docker di komputer ini, tanpa membuka port router. Komputer dan Docker harus tetap menyala selama aplikasi dipakai.
+
+### Cara cepat: alamat `trycloudflare.com` (tanpa akun)
+
+```sh
+npm run docker:up   # sekali, jika stack belum jalan
+npm run tunnel      # mencetak https://<kata-acak>.trycloudflare.com
+```
+
+Buka alamat itu di HP dari jaringan mana pun. Biarkan jendela terminal terbuka; tekan Ctrl+C untuk menutup tunnel. Skrip mengganti `BETTER_AUTH_URL` di `.env.docker` ke alamat tunnel lalu me-restart app dan worker (data tidak tersentuh), dan mengembalikannya ke `http://localhost:<port>` saat ditutup. Selama tunnel aktif, login di `localhost` ditolak karena origin berbeda: pakai alamat tunnel juga di komputer. Alamat berubah setiap kali dijalankan dan Cloudflare tidak menjamin uptime-nya, jadi pakai untuk uji coba dan demo.
+
+Jika terminal tertutup paksa, jalankan `npm run tunnel` lagi atau `npm run tunnel:stop` untuk kembali ke localhost.
+
+### Alamat tetap: domain gratis + named tunnel
+
+1. Daftar domain gratis yang bisa diarahkan ke nameserver sendiri, misalnya DigitalPlat FreeDomain (`domain.digitalplat.org`, contoh `namakamu.dpdns.org`).
+2. Buat akun Cloudflare gratis, **Add a domain**, masukkan domain itu, pilih paket Free, lalu salin dua nameserver yang diberikan ke pengaturan nameserver di DigitalPlat. Tunggu status domain di Cloudflare menjadi **Active**.
+3. Di Cloudflare: **Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared**. Beri nama, pilih lingkungan **Docker**, lalu salin token (teks panjang setelah `--token`).
+4. Di tab **Public Hostname** tunnel itu, tambahkan hostname (misalnya `app.namakamu.dpdns.org`) dengan Service `HTTP` dan URL `app:3000`.
+5. Tambahkan ke `.env.docker` (file rahasia, tidak masuk git):
+
+   ```dotenv
+   TUNNEL_TOKEN=token-dari-langkah-3
+   TUNNEL_HOSTNAME=app.namakamu.dpdns.org
+   ```
+
+6. Jalankan `npm run tunnel`. Tunnel berjalan sebagai container `tunnel` yang ikut restart bersama Docker, jadi terminal boleh ditutup. Hentikan dengan `npm run tunnel:stop`; `npm run docker:down` juga menghentikannya.
+
+Pendaftaran akun terbuka untuk siapa pun yang tahu alamatnya. Jangan bagikan alamat ke publik sebelum Anda siap, dan jangan membagikan token tunnel.

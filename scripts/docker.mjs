@@ -29,7 +29,8 @@ const commands = {
     "app",
     "worker",
   ],
-  down: ["down"],
+  // The profile makes down also stop the optional Cloudflare tunnel.
+  down: ["--profile", "tunnel", "down"],
   status: ["ps", "--all"],
   logs: ["logs", "--no-color", "--tail", "80"],
 };
